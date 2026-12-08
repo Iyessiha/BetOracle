@@ -277,7 +277,7 @@ button{font-family:var(--ff)}
       <div class="sb-div"></div>
       <div class="sb-section">Compte</div>
       <a href="/compte"    class="sb-link on"><i class="ti ti-user-circle"></i> Mon compte</a>
-      <a href="/checkout"  class="sb-link"><i class="ti ti-crown"></i> Plans & tarifs <span class="sb-badge g">Dès 750F</span></a>
+      <a href="/checkout"  class="sb-link"><i class="ti ti-crown"></i> Plans & tarifs <span class="sb-badge g">Dès 500F</span></a>
       <div class="sb-div"></div>
       <a href="/" class="sb-link"><i class="ti ti-home"></i> Retour accueil</a>
     </nav>
@@ -388,7 +388,7 @@ button{font-family:var(--ff)}
         <div class="sub-plan-name" id="sub-plan-name">Free</div>
         <div class="sub-detail" id="sub-detail">Plan gratuit — accès limité</div>
         <div class="sub-expires exp" id="sub-expires">Aucun abonnement actif</div>
-        <a href="/checkout" class="btn-upgrade"><i class="ti ti-bolt"></i> Passer Premium dès 750 FCFA</a>
+        <a href="/checkout" class="btn-upgrade"><i class="ti ti-bolt"></i> Passer Premium dès 500 FCFA</a>
       </div>
 
     </div>

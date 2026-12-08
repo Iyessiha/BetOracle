@@ -249,40 +249,6 @@ h2{font-family:var(--display);font-size:clamp(36px,5vw,62px);letter-spacing:.03e
 @media(max-width:900px){.plans-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.plans-grid{grid-template-columns:1fr}}
 
-/* ── VIP BANNER (à part, plus premium qu'une 5e colonne serrée) ── */
-.vip-banner{margin-top:14px;background:linear-gradient(120deg,rgba(139,92,246,.12) 0%,var(--s1) 65%);border:1px solid var(--violet);border-radius:18px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;text-align:left}
-.vip-b-tag{display:inline-block;background:var(--violet);color:#fff;font-size:10px;font-weight:800;font-family:var(--display);letter-spacing:.1em;padding:3px 12px;border-radius:20px;margin-bottom:10px}
-.vip-b-title{font-family:var(--display);font-size:23px;letter-spacing:.03em;margin-bottom:10px;color:var(--white)}
-.vip-b-feats{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:var(--muted)}
-.vip-b-feats span{display:flex;align-items:center;gap:6px;white-space:nowrap}
-.vip-b-feats i{color:var(--violet);font-size:13px}
-.vip-b-right{text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
-.vip-b-price{font-family:var(--display);color:var(--violet);line-height:1}
-.vip-b-price b{font-size:34px}
-.vip-b-per{font-size:12px;color:var(--muted);font-family:var(--body);margin-left:6px}
-@media(max-width:700px){.vip-banner{flex-direction:column;text-align:center;padding:26px 22px}.vip-b-feats{justify-content:center}.vip-b-right{align-items:center;width:100%}}
-
-/* ── TESTI CAROUSEL ── */
-#testi{padding:100px 0}
-.testi-carousel{overflow:hidden;margin-top:52px;position:relative}
-.testi-track{display:flex;gap:18px;transition:transform .5s cubic-bezier(.22,1,.36,1)}
-.testi-track .testi{flex:0 0 calc(33.333% - 12px);min-width:0}
-@media(max-width:900px){.testi-track .testi{flex:0 0 calc(50% - 9px)}}
-@media(max-width:640px){.testi-track .testi{flex:0 0 100%}}
-.testi{background:var(--s1);border:1px solid var(--b1);border-radius:15px;padding:26px;transition:border-color .2s,transform .2s}
-.testi:hover{border-color:var(--green);transform:translateY(-3px)}
-.stars{color:var(--gold);font-size:14px;letter-spacing:3px;margin-bottom:12px}
-.quote{font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:18px;font-style:italic}
-.testi-foot{display:flex;align-items:center;gap:10px}
-.av{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:17px;flex-shrink:0}
-.t-name{font-weight:700;font-size:13px}.t-city{font-size:11px;color:var(--muted)}
-.t-gain{margin-left:auto;font-family:var(--display);font-size:17px;color:var(--green)}
-.testi-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:28px}
-.testi-arrow{width:38px;height:38px;border-radius:50%;background:var(--s1);border:1px solid var(--b2);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0}
-.testi-arrow:hover{border-color:var(--green);color:var(--green)}
-.testi-dots{display:flex;gap:7px;align-items:center}
-.testi-dot{width:7px;height:7px;border-radius:50%;background:var(--b2);cursor:pointer;transition:all .2s;border:none;padding:0}
-.testi-dot.on{background:var(--green);width:20px;border-radius:4px}
 
 /* ── BOOKMAKERS ── */
 #bk{padding:70px 0;background:var(--bg2);border-top:1px solid var(--b1)}
@@ -408,11 +374,11 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
     <a href="#tools">Outils</a>
     <a href="#coupon">Coupon</a>
     <a href="#plans">Tarifs</a>
-    <a href="#testi">Avis</a>
+    <a href="#responsible-use">Jeu responsable</a>
   </div>
   <div class="nav-ctas">
     <a href="/login" class="btn btn-outline">Connexion</a>
-    <a href="/onboarding" class="btn btn-green">Commencer gratuit</a>
+    <a href="/signup?plan=free" class="btn btn-green">Commencer gratuit</a>
     <button class="hbg" id="hbg" onclick="toggleMob()" aria-label="Menu">
       <span></span><span></span><span></span>
     </button>
@@ -426,10 +392,10 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
   <a href="#tools"    class="mob-link" onclick="toggleMob()">Outils</a>
   <a href="#coupon"   class="mob-link" onclick="toggleMob()">Coupon</a>
   <a href="#plans"    class="mob-link" onclick="toggleMob()">Tarifs</a>
-  <a href="#testi"    class="mob-link" onclick="toggleMob()">Avis</a>
+  <a href="#responsible-use" class="mob-link" onclick="toggleMob()">Jeu responsable</a>
   <div class="mob-sep"></div>
   <a href="/login"  class="mob-link" style="font-size:28px;color:var(--green)">Connexion</a>
-  <a href="/onboarding" class="mob-link" style="font-size:28px;color:var(--gold)">Commencer gratuit →</a>
+  <a href="/signup?plan=free" class="mob-link" style="font-size:28px;color:var(--gold)">Commencer gratuit →</a>
 </div>
 
 <!-- HERO -->
@@ -444,14 +410,14 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
   <h1 class="hero-anim" style="animation-delay:.1s"><span class="l1">PARIS</span><br><span class="l2">SPORT</span><br><span class="l3">INTELLIGENTS</span></h1>
   <p class="hero-sub hero-anim" style="animation-delay:.2s">Coupons générés par IA chaque matin. <strong>Oracle prédictif.</strong> Value Bet. Kelly Calculator. Tout pour parier avec méthode.</p>
   <div class="hero-actions hero-anim" style="animation-delay:.3s">
-    <a href="/onboarding" class="btn btn-green btn-lg"><svg class="icn" style="width:16px;height:16px"><use href="#ic-rocket"/></svg> Commencer gratuitement</a>
+    <a href="/signup?plan=free" class="btn btn-green btn-lg"><svg class="icn" style="width:16px;height:16px"><use href="#ic-rocket"/></svg> Commencer gratuitement</a>
     <a href="#coupon" class="btn btn-outline btn-lg"><svg class="icn" style="width:16px;height:16px"><use href="#ic-ticket"/></svg> Coupon du jour</a>
   </div>
   <div class="hero-stats hero-anim" style="animation-delay:.4s">
     <div class="stat-c"><div class="stat-v" id="stat-coupons">—</div><div class="stat-l">Coupons validés</div></div>
     <div class="stat-c"><div class="stat-v">55<span>+</span></div><div class="stat-l">Championnats</div></div>
     <div class="stat-c"><div class="stat-v" id="stat-wr">—<span>%</span></div><div class="stat-l">Win Rate</div></div>
-    <div class="stat-c"><div class="stat-v">750<span>F</span></div><div class="stat-l">Dès / semaine</div></div>
+    <div class="stat-c"><div class="stat-v">500<span>F</span></div><div class="stat-l">Dès / semaine</div></div>
   </div>
   <!-- Score cards dynamiques — résultats vérifiés (pas les picks du jour) -->
   <div class="score-row reveal" id="scoreCards">
@@ -695,11 +661,11 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
   <div class="wrap">
     <div style="text-align:center">
       <div class="reveal"><div class="sec-eye" style="justify-content:center"><i class="ti ti-crown"></i> Tarifs</div></div>
-      <h2 class="reveal rd1">Commence à 750 FCFA</h2>
-      <p class="sec-sub reveal rd2" style="margin:0 auto 24px">Plans semaine sans engagement. Plans mois pour économiser 15%.</p>
+      <h2 class="reveal rd1">Commence à 500 FCFA</h2>
+      <p class="sec-sub reveal rd2" style="margin:0 auto 24px">Plans semaine sans engagement. Plans mensuels, soit 25% de moins que quatre semaines.</p>
       <div class="billing-wrap reveal rd3">
         <button class="bill-btn on" onclick="setBill('w',this)"><i class="ti ti-calendar-week"></i> Semaine</button>
-        <button class="bill-btn" onclick="setBill('m',this)"><i class="ti ti-calendar-month"></i> Mois <span class="save-tag">-15%</span></button>
+        <button class="bill-btn" onclick="setBill('m',this)"><i class="ti ti-calendar-month"></i> Mois <span class="save-tag">-25%</span></button>
       </div>
     </div>
     <div class="plans-grid reveal rd1">
@@ -722,7 +688,7 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
       <!-- STARTER -->
       <div class="plan">
         <div class="plan-tier" style="color:var(--teal)">Starter</div>
-        <div class="plan-price" style="color:var(--teal)" id="sp">750</div>
+        <div class="plan-price" style="color:var(--teal)" id="sp">500</div>
         <div class="plan-per" id="sper">FCFA / semaine</div>
         <ul class="plan-feats">
           <li class="y"><span class="ck"><i class="ti ti-check" style="font-size:12px"></i></span> Coupons 3 niveaux</li>
@@ -732,14 +698,14 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
           <li><span class="ck"><i class="ti ti-x" style="font-size:12px"></i></span> Value Bet & Kelly</li>
         </ul>
         <a href="/signup?plan=starter" class="btn" style="width:100%;justify-content:center;background:var(--teal);color:#000">Choisir Starter</a>
-        <div class="plan-alt" id="salt">ou 2 500 F/mois</div>
+        <div class="plan-alt" id="salt">ou 1 500 F/mois</div>
       </div>
 
       <!-- PRO -->
       <div class="plan hot">
         <div class="hot-tag">POPULAIRE</div>
         <div class="plan-tier" style="color:var(--gold)">Pro</div>
-        <div class="plan-price" style="color:var(--gold)" id="pp">1 500</div>
+        <div class="plan-price" style="color:var(--gold)" id="pp">1 000</div>
         <div class="plan-per" id="pper">FCFA / semaine</div>
         <ul class="plan-feats">
           <li class="y"><span class="ck"><i class="ti ti-check" style="font-size:12px"></i></span> Tout Starter</li>
@@ -749,13 +715,13 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
           <li class="y"><span class="ck"><i class="ti ti-check" style="font-size:12px"></i></span> Comparateur cotes</li>
         </ul>
         <a href="/signup?plan=pro" class="btn btn-gold" style="width:100%;justify-content:center">Choisir Pro</a>
-        <div class="plan-alt" id="palt">ou 5 000 F/mois</div>
+        <div class="plan-alt" id="palt">ou 3 000 F/mois</div>
       </div>
 
       <!-- ELITE -->
       <div class="plan">
         <div class="plan-tier" style="color:var(--violet)">Elite</div>
-        <div class="plan-price" style="color:var(--violet)" id="ep">3 000</div>
+        <div class="plan-price" style="color:var(--violet)" id="ep">2 000</div>
         <div class="plan-per" id="eper">FCFA / semaine</div>
         <ul class="plan-feats">
           <li class="y"><span class="ck"><i class="ti ti-check" style="font-size:12px"></i></span> Tout Pro</li>
@@ -765,91 +731,22 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
           <li class="y"><span class="ck"><i class="ti ti-check" style="font-size:12px"></i></span> Support prioritaire</li>
         </ul>
         <a href="/signup?plan=elite" class="btn" style="width:100%;justify-content:center;background:rgba(139,92,246,.18);color:var(--violet);border:1px solid rgba(139,92,246,.35)">Choisir Elite</a>
-        <div class="plan-alt" id="ealt">ou 10 000 F/mois</div>
+        <div class="plan-alt" id="ealt">ou 6 000 F/mois</div>
       </div>
 
     </div>
 
-    <!-- VIP — bannière premium, pas une 5e colonne serrée -->
-    <div class="vip-banner reveal rd2">
-      <div>
-        <div class="vip-b-tag">VIP</div>
-        <div class="vip-b-title">L'expérience complète, sans limite</div>
-        <div class="vip-b-feats">
-          <span><i class="ti ti-check"></i> Tout Elite</span>
-          <span><i class="ti ti-check"></i> 300 crédits Oracle/mois</span>
-          <span><i class="ti ti-check"></i> Analyses illimitées*</span>
-          <span><i class="ti ti-check"></i> Accès bêta anticipé</span>
-          <span><i class="ti ti-check"></i> Hotline WhatsApp</span>
-        </div>
-      </div>
-      <div class="vip-b-right">
-        <div class="vip-b-price"><b id="vp2">25 000</b><span class="vip-b-per" id="vper">FCFA / mois</span></div>
-        <a href="/signup?plan=vip" class="btn" style="background:var(--violet);color:#fff">Choisir VIP</a>
-      </div>
-    </div>
+
   </div>
 </section>
 
-<!-- TESTIMONIALS -->
-<section id="testi" class="sec">
-  <div class="wrap">
-    <div class="reveal"><div class="sec-eye"><i class="ti ti-star"></i> Témoignages</div></div>
-    <h2 class="reveal rd1">Ils gagnent avec<br><span style="color:var(--green)">Betoracl Pro</span></h2>
-    <div class="testi-carousel">
-      <div class="testi-track" id="testiTrack">
-        <div class="testi">
-          <div class="stars">★★★★★</div>
-          <p class="quote">"Le coupon automatique à 08h00 m'a changé la vie. Plus besoin de chercher les matchs. En 3 semaines ma bankroll a progressé grâce au suivi Kelly."</p>
-          <div class="testi-foot">
-            <div class="av" style="background:rgba(245,200,66,.15);color:var(--gold)">K</div>
-            <div><div class="t-name">Kofi Mensah</div><div class="t-city">🇨🇮 Abidjan</div></div>
-            <div class="t-gain">+85 000 F</div>
-          </div>
-        </div>
-        <div class="testi">
-          <div class="stars">★★★★★</div>
-          <p class="quote">"Le Value Bet m'a ouvert les yeux. Je compare la proba implicite Pinnacle à mon estimation. Mon ROI est passé de -8% à +22% en un mois."</p>
-          <div class="testi-foot">
-            <div class="av" style="background:rgba(34,197,94,.15);color:var(--green)">A</div>
-            <div><div class="t-name">Ama Diallo</div><div class="t-city">🇸🇳 Dakar</div></div>
-            <div class="t-gain">+142 000 F</div>
-          </div>
-        </div>
-        <div class="testi">
-          <div class="stars">★★★★★</div>
-          <p class="quote">"L'Oracle IA me donne la forme réelle des équipes et les cotes sharp. Je comprends enfin pourquoi je mise. Le calcul Kelly me protège ma bankroll."</p>
-          <div class="testi-foot">
-            <div class="av" style="background:rgba(59,130,246,.15);color:#3b82f6">J</div>
-            <div><div class="t-name">Junior Traoré</div><div class="t-city">🇹🇬 Lomé</div></div>
-            <div class="t-gain">+67 000 F</div>
-          </div>
-        </div>
-        <div class="testi">
-          <div class="stars">★★★★★</div>
-          <p class="quote">"J'étais sceptique sur l'IA pour les paris. Après un mois d'essai gratuit, les coupons du plan Starter valent largement le prix. Le canal Telegram est réactif."</p>
-          <div class="testi-foot">
-            <div class="av" style="background:rgba(20,184,166,.15);color:var(--teal)">F</div>
-            <div><div class="t-name">Fatou Sow</div><div class="t-city">🇸🇳 Thiès</div></div>
-            <div class="t-gain">+53 000 F</div>
-          </div>
-        </div>
-        <div class="testi">
-          <div class="stars">★★★★★</div>
-          <p class="quote">"Le comparateur de cotes m'a fait gagner du temps et de l'argent — je vois direct où la cote est la meilleure avant de miser. Support réactif sur WhatsApp."</p>
-          <div class="testi-foot">
-            <div class="av" style="background:rgba(139,92,246,.15);color:var(--violet)">B</div>
-            <div><div class="t-name">Boubacar Koné</div><div class="t-city">🇧🇫 Ouagadougou</div></div>
-            <div class="t-gain">+96 000 F</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="testi-nav">
-      <button class="testi-arrow" onclick="testiMove(-1)" aria-label="Avis précédent"><svg class="icn" style="width:18px;height:18px"><use href="#ic-chevron-left"/></svg></button>
-      <div class="testi-dots" id="testiDots"></div>
-      <button class="testi-arrow" onclick="testiMove(1)" aria-label="Avis suivant"><svg class="icn" style="width:18px;height:18px"><use href="#ic-chevron-right"/></svg></button>
-    </div>
+<!-- CONFIANCE & JEU RESPONSABLE -->
+<section id="responsible-use" class="sec" style="padding:76px 0;background:var(--bg2);border-top:1px solid var(--b1);border-bottom:1px solid var(--b1)">
+  <div class="wrap" style="max-width:850px;text-align:center">
+    <div class="sec-eye" style="justify-content:center"><i class="ti ti-shield-check"></i> Décider en connaissance de cause</div>
+    <h2 style="font-size:clamp(30px,4vw,46px)">Des données pour éclairer<br><span style="color:var(--green)">ta décision</span></h2>
+    <p class="sec-sub" style="margin:0 auto">Les statistiques et probabilités sont des estimations, pas des certitudes. Une analyse peut être erronée et un pari peut entraîner une perte. Betoracl Pro ne garantit aucun gain.</p>
+    <p style="font-size:13px;color:var(--muted);margin:18px auto 0;max-width:640px">Garde le contrôle : fixe une limite de dépense, ne mise jamais l’argent nécessaire à tes besoins et arrête si le jeu devient difficile à maîtriser. Réservé aux personnes majeures.</p>
   </div>
 </section>
 
@@ -893,7 +790,7 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
       </div>
     </div>
     <div class="howto-cta reveal rd3">
-      <a href="/onboarding" class="btn btn-green btn-lg"><svg class="icn" style="width:16px;height:16px"><use href="#ic-rocket"/></svg> Créer mon compte gratuitement</a>
+      <a href="/signup?plan=free" class="btn btn-green btn-lg"><svg class="icn" style="width:16px;height:16px"><use href="#ic-rocket"/></svg> Créer mon compte gratuitement</a>
     </div>
   </div>
 </section>
@@ -906,7 +803,7 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
     <h2 class="cta-big reveal rd1">PARIE<br><span style="color:var(--green)">AVEC</span><br><span style="color:var(--gold)">MÉTHODE</span></h2>
     <p class="cta-sub reveal rd2">Déjà <strong id="stat-coupons-cta" style="color:var(--green)">—</strong> coupons validés par nos membres. Commence gratuitement. Upgrade quand tu veux.</p>
     <div class="reveal rd3">
-      <a href="/onboarding" id="signup" class="btn btn-green btn-lg" style="font-size:17px;padding:17px 40px">
+      <a href="/signup?plan=free" id="signup" class="btn btn-green btn-lg" style="font-size:17px;padding:17px 40px">
         <svg class="icn" style="width:18px;height:18px"><use href="#ic-rocket"/></svg> Créer mon compte gratuitement
       </a>
     </div>
@@ -970,7 +867,7 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
 <!-- STICKY MOBILE CTA -->
 <div class="sticky-cta" id="stickyCta">
   <div class="sticky-cta-text"><strong>Commence gratuitement</strong>1 crédit Oracle offert/jour</div>
-  <a href="/onboarding" class="btn btn-green" style="flex-shrink:0">S'inscrire</a>
+  <a href="/signup?plan=free" class="btn btn-green" style="flex-shrink:0">S'inscrire</a>
 </div>
 
 <style>
@@ -1024,10 +921,6 @@ window.addEventListener('DOMContentLoaded', () => {
   // Rotation continue des photos du hero
   initHeroRotation()
 
-  // Carrousel témoignages
-  testiRender()
-  window.addEventListener('resize', testiRender)
-  setInterval(() => testiMove(1), 6000)
 })
 
 // ─── ROTATION PHOTOS HERO ───────────────────────────────────────────────────────
@@ -1061,37 +954,6 @@ function initHeroRotation() {
     showingA = !showingA
   }, 6000)
 }
-
-// ─── CARROUSEL TÉMOIGNAGES ─────────────────────────────────────────────────────
-let testiIdx = 0, testiPerView = 3
-function testiPerViewCalc() {
-  const w = window.innerWidth
-  return w <= 640 ? 1 : w <= 900 ? 2 : 3
-}
-function testiRender() {
-  const track = document.getElementById('testiTrack')
-  if (!track) return
-  const cards = track.children.length
-  testiPerView = testiPerViewCalc()
-  const maxIdx = Math.max(0, cards - testiPerView)
-  testiIdx = Math.min(testiIdx, maxIdx)
-  track.style.transform = `translateX(-${(100 / testiPerView) * testiIdx}%)`
-  const dotsC = document.getElementById('testiDots')
-  if (dotsC) {
-    dotsC.innerHTML = Array.from({ length: maxIdx + 1 }, (_, i) =>
-      `<button class="testi-dot ${i === testiIdx ? 'on' : ''}" onclick="testiGoTo(${i})" aria-label="Aller à l'avis ${i+1}"></button>`
-    ).join('')
-  }
-}
-function testiMove(dir) {
-  const track = document.getElementById('testiTrack')
-  if (!track) return
-  const cards = track.children.length
-  const maxIdx = Math.max(0, cards - testiPerView)
-  testiIdx = (testiIdx + dir + (maxIdx + 1)) % (maxIdx + 1)
-  testiRender()
-}
-function testiGoTo(i) { testiIdx = i; testiRender() }
 
 // ─── DONNÉES DYNAMIQUES ────────────────────────────────────────────────────────
 async function loadPublicData() {
@@ -1253,7 +1115,7 @@ function renderCouponCard(coupons, date) {
       <span class="ct-lock">🔒</span>
       <div class="ct-title">Coupon complet réservé aux membres</div>
       <div class="ct-sub">Crée ton compte gratuit pour voir les picks, scores probables et cotes de chaque sélection.</div>
-      <a href="/onboarding" class="btn btn-green btn-lg ct-cta"><svg class="icn" style="width:16px;height:16px"><use href="#ic-rocket"/></svg> Voir le coupon gratuitement</a>
+      <a href="/signup?plan=free" class="btn btn-green btn-lg ct-cta"><svg class="icn" style="width:16px;height:16px"><use href="#ic-rocket"/></svg> Voir le coupon gratuitement</a>
     </div>`
 
   container.innerHTML = `
@@ -1340,21 +1202,25 @@ function setBill(t, btn) {
   document.querySelectorAll('.bill-btn').forEach(b => b.classList.remove('on'))
   btn.classList.add('on')
   const w = t === 'w'
+  // Preserve the selected billing period through registration and checkout.
+  const period = w ? 'week' : 'month'
+  document.querySelectorAll('a[href^="/signup?plan="]').forEach(link => {
+    const url = new URL(link.href, location.origin)
+    url.searchParams.set('period', period)
+    link.href = url.pathname + url.search
+  })
   // Starter
-  document.getElementById('sp').textContent   = w ? '750' : '2 500'
+  document.getElementById('sp').textContent   = w ? '500' : '1 500'
   document.getElementById('sper').textContent  = w ? 'FCFA / semaine' : 'FCFA / mois'
-  document.getElementById('salt').textContent  = w ? 'ou 2 500 F/mois' : 'ou 750 F/semaine'
+  document.getElementById('salt').textContent  = w ? 'ou 1 500 F/mois' : 'ou 500 F/semaine'
   // Pro
-  document.getElementById('pp').textContent    = w ? '1 500' : '5 000'
+  document.getElementById('pp').textContent    = w ? '1 000' : '3 000'
   document.getElementById('pper').textContent   = w ? 'FCFA / semaine' : 'FCFA / mois'
-  document.getElementById('palt').textContent   = w ? 'ou 5 000 F/mois' : 'ou 1 500 F/semaine'
+  document.getElementById('palt').textContent   = w ? 'ou 3 000 F/mois' : 'ou 1 000 F/semaine'
   // Elite
-  document.getElementById('ep').textContent    = w ? '3 000' : '10 000'
+  document.getElementById('ep').textContent    = w ? '2 000' : '6 000'
   document.getElementById('eper').textContent   = w ? 'FCFA / semaine' : 'FCFA / mois'
-  document.getElementById('ealt').textContent   = w ? 'ou 10 000 F/mois' : 'ou 3 000 F/semaine'
-  // VIP (mensuel uniquement)
-  document.getElementById('vp2').textContent   = '25 000'
-  document.getElementById('vper').textContent   = 'FCFA / mois'
+  document.getElementById('ealt').textContent   = w ? 'ou 6 000 F/mois' : 'ou 2 000 F/semaine'
 }
 </script>
 </body>

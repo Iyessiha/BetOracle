@@ -1,4 +1,4 @@
-const CACHE = 'betoracl-v2'
+const CACHE = 'betoracl-v3'
 const SHELL = [
   '/', '/dashboard', '/analyse', '/coupons', '/login', '/signup',
   '/manifest.json',

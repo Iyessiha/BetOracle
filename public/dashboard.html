@@ -1195,7 +1195,7 @@ button { cursor: pointer; font-family: var(--ff); }
       <div class="sb-section">Découvrir</div>
       <a href="/outils" class="sb-link"><i class="ti ti-tools"></i> Outils d'analyse</a>
       <a href="/bookmakers"  class="sb-link"><i class="ti ti-building-bank"></i> Bookmakers</a>
-      <a href="/checkout"          class="sb-link"><i class="ti ti-crown"></i> Plans & tarifs <span class="sb-badge g">Dès 750F</span></a>
+      <a href="/checkout"          class="sb-link"><i class="ti ti-crown"></i> Plans & tarifs <span class="sb-badge g">Dès 500F</span></a>
 
       <div class="sb-div"></div>
       <a href="/" class="sb-link"><i class="ti ti-home"></i> Retour accueil</a>
@@ -1633,7 +1633,7 @@ async function loadCoupon(token, plan) {
         html += `<div class="coupon-item"><div class="ci-flag">⚽</div><div class="ci-info"><div class="ci-match">${match}</div><div class="ci-league">${s.league||''}</div></div><div class="ci-right"><div class="ci-pick">${s.pick||'1X2'}</div><div class="ci-cote">×${cote.toFixed(2)}</div></div></div>`
       })
     } else {
-      html += `<div style="text-align:center;padding:12px;border-radius:10px;background:rgba(245,200,66,.04);border:1px dashed rgba(245,200,66,.2);margin-bottom:8px"><div style="font-size:12px;font-weight:700;color:var(--mid)">${safe.title||'Coupon Sûr'} — ${safe.selections_count||3} sélections</div><div style="font-size:11px;color:var(--lo);margin-top:3px">Confiance ${safe.confidence||75}%</div><a href="/checkout" style="display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:8px 16px;border-radius:8px;background:var(--gold);color:#000;font-size:11px;font-weight:800;text-decoration:none"><i class="ti ti-lock-open"></i> Débloquer — dès 750 F</a></div>`
+      html += `<div style="text-align:center;padding:12px;border-radius:10px;background:rgba(245,200,66,.04);border:1px dashed rgba(245,200,66,.2);margin-bottom:8px"><div style="font-size:12px;font-weight:700;color:var(--mid)">${safe.title||'Coupon Sûr'} — ${safe.selections_count||3} sélections</div><div style="font-size:11px;color:var(--lo);margin-top:3px">Probabilités estimatives</div><a href="/checkout" style="display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:8px 16px;border-radius:8px;background:var(--gold);color:#000;font-size:11px;font-weight:800;text-decoration:none"><i class="ti ti-lock-open"></i> Débloquer — dès 500 F</a></div>`
     }
 
     html += `<div class="coupon-total"><div><div class="ct-lbl">Cote totale</div><div style="font-size:10px;color:var(--lo);margin-top:1px">${safe.selections_count||sels.length} sélections</div></div><div class="ct-val">×${total.toFixed(2)}</div></div>`

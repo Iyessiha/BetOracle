@@ -8,7 +8,7 @@
   <meta property="og:type"        content="website">
   <meta property="og:url"         content="https://betoracl.com/signup">
   <meta property="og:title"       content="Créer un compte — Betoracl Pro">
-  <meta property="og:description" content="Rejoins 3 200+ parieurs sur Betoracl Pro. Inscription gratuite, analyses IA illimitées, coupons quotidiens.">
+  <meta property="og:description" content="Crée ton compte Betoracl Pro gratuitement et découvre les outils d’analyse disponibles.">
   <meta property="og:image"       content="https://betoracl.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height"content="630">
@@ -19,7 +19,7 @@
   <meta name="twitter:card"        content="summary_large_image">
   <meta name="twitter:url"         content="https://betoracl.com/signup">
   <meta name="twitter:title"       content="Créer un compte — Betoracl Pro">
-  <meta name="twitter:description" content="Rejoins 3 200+ parieurs sur Betoracl Pro. Inscription gratuite, analyses IA illimitées, coupons quotidiens.">
+  <meta name="twitter:description" content="Crée ton compte Betoracl Pro gratuitement et découvre les outils d’analyse disponibles.">
   <meta name="twitter:image"       content="https://betoracl.com/og-image.png">
   <!-- Canonical -->
   <link rel="canonical" href="https://betoracl.com/signup">
@@ -243,18 +243,18 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
         </div>
         <div class="plan-opt" data-plan="starter" onclick="selectPlan('starter')">
           <div class="po-name" style="color:var(--teal)">Starter</div>
-          <div class="po-price" style="color:var(--teal)">750</div>
+          <div class="po-price" style="color:var(--teal)">500</div>
           <div class="po-per">F/sem</div>
         </div>
         <div class="plan-opt" data-plan="pro" onclick="selectPlan('pro')">
           <span class="po-tag">Populaire</span>
           <div class="po-name" style="color:var(--gold)">Pro</div>
-          <div class="po-price" style="color:var(--gold)">1500</div>
+          <div class="po-price" style="color:var(--gold)">1000</div>
           <div class="po-per">F/sem</div>
         </div>
         <div class="plan-opt" data-plan="elite" onclick="selectPlan('elite')">
           <div class="po-name" style="color:var(--violet)">Elite</div>
-          <div class="po-price" style="color:var(--violet)">3000</div>
+          <div class="po-price" style="color:var(--violet)">2000</div>
           <div class="po-per">F/sem</div>
         </div>
       </div>
@@ -342,7 +342,7 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
         <div class="sp-item"><i class="ti ti-brain"></i>Oracle IA — 1 analyse gratuite par jour</div>
         <div class="sp-item"><i class="ti ti-ticket"></i>Coupon Sûr du jour (gratuit)</div>
         <div class="sp-item"><i class="ti ti-chart-bar"></i>Statistiques 1X2 de base</div>
-        <div class="sp-item"><i class="ti ti-crown"></i>Débloquer tout avec un plan Starter dès 750F</div>
+        <div class="sp-item"><i class="ti ti-crown"></i>Débloquer plus d’outils avec un plan Starter dès 500 FCFA/semaine</div>
       </div>
       <a href="/welcome" class="btn-go" id="btn-go">
         <i class="ti ti-arrow-right"></i> Continuer
@@ -448,7 +448,9 @@ async function checkEmailLive(){
 // Lire code parrainage + plan depuis URL
 const urlRef=new URLSearchParams(location.search).get('ref')
 if(urlRef) document.getElementById('ref').value=urlRef.toUpperCase()
-const urlPlan=new URLSearchParams(location.search).get('plan')
+const signupParams=new URLSearchParams(location.search)
+const urlPlan=signupParams.get('plan')
+const intendedPeriod=signupParams.get('period')==='month'?'month':'week'
 if(urlPlan && PLAN_HINTS[urlPlan]) selectPlan(urlPlan)
 
 async function doSignup(){
@@ -497,6 +499,7 @@ async function doSignup(){
       localStorage.setItem('sb_user_id',d.user_id)
       localStorage.setItem('bp_plan',d.effective_plan||'free')
       localStorage.setItem('bp_intended_plan',selectedPlan)
+      localStorage.setItem('bp_intended_period',intendedPeriod)
       sessionStorage.setItem('bp_token',d.access_token)
       const firstName=prenom||email.split('@')[0]
       sessionStorage.setItem('bp_prenom',firstName)
@@ -514,7 +517,12 @@ async function doSignup(){
     _msgEl.textContent=''
     const _b=document.createElement('strong')
     _b.textContent=firstName
-    _msgEl.append('Bienvenue ',_b,' ! Ton compte gratuit est actif. Explore l\'Oracle et passe à un plan payant quand tu veux.')
+    if(selectedPlan==='free'){
+      _msgEl.append('Bienvenue ',_b,' ! Ton compte gratuit est créé et actif. Tu peux maintenant accéder à ton espace.')
+    }else{
+      const planLabel=selectedPlan.charAt(0).toUpperCase()+selectedPlan.slice(1)
+      _msgEl.append('Bienvenue ',_b,' ! Ton compte est créé. Le plan ',planLabel,' est présélectionné et ne sera activé qu’après confirmation du paiement. Tu peux continuer vers ton espace.')
+    }
 
     // Si un plan payant a été choisi, on l'emmène directement continuer vers welcome
     // (le paiement se fait plus tard, après avoir vu la valeur de l'Oracle — cf. tunnel)
