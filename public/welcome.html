@@ -225,7 +225,7 @@ fbq('track', 'PageView');
       <div class="upsell-tag">⭐ Le plus populaire</div>
       <div class="upsell-head">
         <div class="upsell-title">Passe Pro</div>
-        <div class="upsell-price"><b>1 500</b> F/sem</div>
+        <div class="upsell-price"><b>1 000</b> F/sem</div>
       </div>
       <div class="upsell-feats">
         <div class="uf-item"><i class="ti ti-check"></i> Coupons 3 niveaux + 40 crédits Oracle/mois</div>
@@ -294,7 +294,10 @@ function shareRef(channel){
 
 function goCheckout(plan){
   if (window.fbq) fbq('track', 'Lead', { content_name: 'welcome_upsell_' + plan })
-  window.location.href = '/checkout?plan=' + plan
+  const chosenPlan = localStorage.getItem('bp_intended_plan')
+  const chosenPeriod = localStorage.getItem('bp_intended_period')
+  const period = chosenPlan === plan && ['week','month'].includes(chosenPeriod) ? chosenPeriod : 'week'
+  window.location.href = '/checkout?plan=' + encodeURIComponent(plan) + '&period=' + period + '&continue=1'
 }
 
 async function tryRefresh() {

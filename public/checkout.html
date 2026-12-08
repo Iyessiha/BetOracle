@@ -8,7 +8,7 @@
   <meta property="og:type"        content="website">
   <meta property="og:url"         content="https://betoracl.com/checkout">
   <meta property="og:title"       content="Plans & Tarifs — Betoracl Pro">
-  <meta property="og:description" content="Choisissez votre plan Betoracl Pro. Gratuit, Starter 750 FCFA/sem, Pro 1500 FCFA/sem, Elite 3000 FCFA/sem. Accès complet à l'Oracle IA.">
+  <meta property="og:description" content="Choisissez votre plan Betoracl Pro. Gratuit, Starter 500 FCFA/sem, Pro 1000 FCFA/sem, Elite 2000 FCFA/sem. Accès complet à l'Oracle IA.">
   <meta property="og:image"       content="https://betoracl.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height"content="630">
@@ -19,7 +19,7 @@
   <meta name="twitter:card"        content="summary_large_image">
   <meta name="twitter:url"         content="https://betoracl.com/checkout">
   <meta name="twitter:title"       content="Plans & Tarifs — Betoracl Pro">
-  <meta name="twitter:description" content="Choisissez votre plan Betoracl Pro. Gratuit, Starter 750 FCFA/sem, Pro 1500 FCFA/sem, Elite 3000 FCFA/sem. Accès complet à l'Oracle IA.">
+  <meta name="twitter:description" content="Choisissez votre plan Betoracl Pro. Gratuit, Starter 500 FCFA/sem, Pro 1000 FCFA/sem, Elite 2000 FCFA/sem. Accès complet à l'Oracle IA.">
   <meta name="twitter:image"       content="https://betoracl.com/og-image.png">
   <!-- Canonical -->
   <link rel="canonical" href="https://betoracl.com/checkout">
@@ -335,7 +335,7 @@ button{cursor:pointer;font-family:var(--ff)}
     <div class="plan" id="plan-starter">
       <div class="plan-icon">🌱</div>
       <div class="plan-tier" style="color:var(--teal)">Starter</div>
-      <div class="plan-price" style="color:var(--teal)" id="price-starter">750</div>
+      <div class="plan-price" style="color:var(--teal)" id="price-starter">500</div>
       <div class="plan-per" id="per-starter">FCFA / semaine</div>
       <ul class="plan-feats">
         <li class="y"><span class="ck">✓</span> Coupon complet (4 matchs)</li>
@@ -353,7 +353,7 @@ button{cursor:pointer;font-family:var(--ff)}
       <div class="pop-tag" id="pop-tag">⭐ POPULAIRE</div>
       <div class="plan-icon">⚡</div>
       <div class="plan-tier" style="color:var(--gold)">Pro</div>
-      <div class="plan-price" style="color:var(--gold)" id="price-pro">1 500</div>
+      <div class="plan-price" style="color:var(--gold)" id="price-pro">1 000</div>
       <div class="plan-per" id="per-pro">FCFA / semaine</div>
       <ul class="plan-feats">
         <li class="y"><span class="ck">✓</span> Tout Starter inclus</li>
@@ -370,7 +370,7 @@ button{cursor:pointer;font-family:var(--ff)}
     <div class="plan" id="plan-elite">
       <div class="plan-icon">👑</div>
       <div class="plan-tier" style="color:var(--pu)">Elite</div>
-      <div class="plan-price" style="color:var(--pu)" id="price-elite">3 000</div>
+      <div class="plan-price" style="color:var(--pu)" id="price-elite">2 000</div>
       <div class="plan-per" id="per-elite">FCFA / semaine</div>
       <ul class="plan-feats">
         <li class="y"><span class="ck">✓</span> Tout Pro inclus</li>
@@ -441,9 +441,9 @@ const AK  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZi
 const PAY = `${S}/functions/v1/payments`
 
 const PRICES = {
-  starter: { week:750,  month:2500  },
-  pro:     { week:1500, month:5000  },
-  elite:   { week:3000, month:10000 },
+  starter: { week:500,  month:1500  },
+  pro:     { week:1000, month:3000  },
+  elite:   { week:2000, month:6000  },
 }
 const PLAN_LABELS = { free:'🆓 Free', starter:'🌱 Starter', pro:'⚡ Pro', elite:'👑 Elite' }
 const PLAN_COLORS = { free:'#4a6a4a', starter:'#2dd4bf', pro:'#F5C842', elite:'#a78bfa' }
@@ -461,6 +461,7 @@ const $ = id => document.getElementById(id)
 const params = new URLSearchParams(location.search)
 const urlPlan = params.get('plan') || ''
 const urlPeriod = params.get('period') || ''
+const continueToPayment = params.get('continue') === '1'
 if (urlPeriod === 'month') { currentPeriod = 'month'; setBill('month') }
 
 // ── AUTH + PROFIL ──
@@ -515,8 +516,9 @@ async function tryRefresh() {
           card.style.transform = ''
         }, 2200)
       }
-      // Mettre à jour la période si fournie
+      // Mettre à jour la période si fournie, puis reprendre le choix explicite fait sur la page précédente.
       if (urlPeriod && urlPeriod !== currentPeriod) setBill(urlPeriod)
+      if (continueToPayment) choosePlan(urlPlan, urlPeriod || currentPeriod)
     }, 500)
   }
 })()
@@ -602,11 +604,11 @@ window.setBill = function(period) {
   const w = period === 'week'
   $('btn-week').classList.toggle('on', w)
   $('btn-month').classList.toggle('on', !w)
-  $('price-starter').textContent = w ? '750' : '2 500'
+  $('price-starter').textContent = w ? '500' : '1 500'
   $('per-starter').textContent   = w ? 'FCFA / semaine' : 'FCFA / mois'
-  $('price-pro').textContent     = w ? '1 500' : '5 000'
+  $('price-pro').textContent     = w ? '1 000' : '3 000'
   $('per-pro').textContent       = w ? 'FCFA / semaine' : 'FCFA / mois'
-  $('price-elite').textContent   = w ? '3 000' : '10 000'
+  $('price-elite').textContent   = w ? '2 000' : '6 000'
   $('per-elite').textContent     = w ? 'FCFA / semaine' : 'FCFA / mois'
 }
 

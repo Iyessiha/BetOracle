@@ -303,8 +303,19 @@ button { cursor: pointer; font-family: var(--ff); }
 .card-chip.gold { background: rgba(245,200,66,.08); color: var(--gold); border-color: rgba(245,200,66,.2); }
 .card-body { padding: 16px 18px; }
 
+/* Admin preview mode: persistent, explicit way back to the console. */
+.admin-preview-banner{align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding:12px 16px;border-radius:12px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.35);color:#c4b5fd;font-size:13px;font-weight:700}
+.admin-preview-copy{display:flex;align-items:center;gap:9px;min-width:0}
+.admin-preview-copy i{font-size:17px;flex-shrink:0}
+.admin-preview-return{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 13px;border-radius:8px;background:rgba(139,92,246,.15);border:1px solid rgba(167,139,250,.35);color:#ddd6fe;font-size:12px;text-decoration:none;white-space:nowrap}
+.admin-preview-return:hover{background:rgba(139,92,246,.25)}
+.action-link:first-child{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.07);color:var(--hi)}
+.action-link:focus-visible,.admin-preview-return:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(min-width:769px) and (max-width:1050px){.actions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:768px){.admin-preview-banner{align-items:flex-start;padding:11px 12px}.admin-preview-return{width:100%}}
+
 /* Quick actions */
-.actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 18px; }
+.actions-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 14px 18px; }
 .action-link {
   display: flex; align-items: center; gap: 10px;
   padding: 12px 14px; border-radius: 11px;
@@ -1195,7 +1206,7 @@ button { cursor: pointer; font-family: var(--ff); }
       <div class="sb-section">Découvrir</div>
       <a href="/outils" class="sb-link"><i class="ti ti-tools"></i> Outils d'analyse</a>
       <a href="/bookmakers"  class="sb-link"><i class="ti ti-building-bank"></i> Bookmakers</a>
-      <a href="/checkout"          class="sb-link"><i class="ti ti-crown"></i> Plans & tarifs <span class="sb-badge g">Dès 750F</span></a>
+      <a href="/checkout"          class="sb-link"><i class="ti ti-crown"></i> Plans & tarifs <span class="sb-badge g">Dès 500F</span></a>
 
       <div class="sb-div"></div>
       <a href="/" class="sb-link"><i class="ti ti-home"></i> Retour accueil</a>
@@ -1229,9 +1240,14 @@ button { cursor: pointer; font-family: var(--ff); }
     <div class="content">
 
       <!-- Bannière d'impersonation admin -->
-      <div id="impersonate-banner" style="display:none;margin-bottom:16px;padding:11px 16px;border-radius:10px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#f87171;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px">
-        <i class="ti ti-eye" style="font-size:16px"></i>
-        <span id="impersonate-banner-text">Vue admin — connecté en tant qu'un autre utilisateur</span>
+      <div id="impersonate-banner" class="admin-preview-banner" role="status" aria-live="polite" style="display:none">
+        <div class="admin-preview-copy">
+          <i class="ti ti-eye" aria-hidden="true"></i>
+          <span id="impersonate-banner-text">Mode utilisateur — aperçu réservé à l’administration</span>
+        </div>
+        <a id="admin-preview-return" href="/admin.html" class="admin-preview-return" style="display:none">
+          <i class="ti ti-arrow-left" aria-hidden="true"></i> Revenir à l’administration
+        </a>
       </div>
 
       <!-- ═══ BANDE PROFIL ═══ -->
@@ -1258,6 +1274,55 @@ button { cursor: pointer; font-family: var(--ff); }
           </div>
         </div>
       </div>
+
+      <!-- Actions rapides : placer les tâches principales avant les indicateurs -->
+          <!-- Actions rapides -->
+          <div class="card fu fu2" id="quick-actions-card" style="margin-bottom:22px">
+            <div class="card-hd">
+              <div class="card-title"><i class="ti ti-bolt" style="color:var(--green)"></i> Actions rapides</div>
+            </div>
+            <div class="actions-grid">
+              <a href="/analyse" class="action-link">
+                <div class="al-icon"><i class="ti ti-brain"></i></div>
+                <div class="al-text"><div class="al-title">Analyser un match</div><div class="al-sub">Oracle IA</div></div>
+              </a>
+              <a href="/coupons" class="action-link gold-act">
+                <div class="al-icon"><i class="ti ti-ticket"></i></div>
+                <div class="al-text"><div class="al-title">Coupons du jour</div><div class="al-sub">3 niveaux de risque</div></div>
+              </a>
+              <a href="/parrainage" class="action-link">
+                <div class="al-icon"><i class="ti ti-gift"></i></div>
+                <div class="al-text"><div class="al-title">Parrainer</div><div class="al-sub">7 jours / filleul</div></div>
+              </a>
+              <a href="/checkout" class="action-link" id="action-checkout">
+                <div class="al-icon"><i class="ti ti-crown"></i></div>
+                <div class="al-text"><div class="al-title">Mes plans</div><div class="al-sub">Gérer</div></div>
+              </a>
+            </div>
+
+            <!-- Carte Telegram Elite (visible uniquement plan Elite) -->
+            <div id="tg-elite-card" style="display:none;padding:0 18px 16px">
+              <div class="tg-card">
+                <div class="tg-card-hd">
+                  <div class="tg-card-ic"><i class="ti ti-brand-telegram"></i></div>
+                  <div>
+                    <div class="tg-card-title">Canal Telegram Elite</div>
+                    <div class="tg-card-sub">Accès exclusif réservé aux membres Elite</div>
+                  </div>
+                </div>
+                <button class="btn-tg" id="btn-tg-access" onclick="getTgAccess()">
+                  <i class="ti ti-brand-telegram"></i> Rejoindre le canal privé
+                </button>
+                <div class="tg-link-box" id="tg-link-box">
+                  <div class="tg-link-url" id="tg-link-url">—</div>
+                  <button class="btn-copy-tg" onclick="copyTgLink()">
+                    <i class="ti ti-copy"></i> Copier et rejoindre
+                  </button>
+                </div>
+                <div class="tg-msg" id="tg-msg"></div>
+              </div>
+            </div>
+          </div>
 
       <!-- Stat cards -->
       <div class="sec-head fu fu1"><i class="ti ti-pulse" style="color:var(--green)"></i> Résumé du jour</div>
@@ -1331,56 +1396,8 @@ button { cursor: pointer; font-family: var(--ff); }
       <!-- Two columns -->
       <div class="two-col">
 
-        <!-- Col gauche : Actions + Coupon -->
+        <!-- Col gauche : Coupon du jour -->
         <div class="col-1">
-
-          <!-- Actions rapides -->
-          <div class="card fu fu2">
-            <div class="card-hd">
-              <div class="card-title"><i class="ti ti-bolt" style="color:var(--green)"></i> Actions rapides</div>
-            </div>
-            <div class="actions-grid">
-              <a href="/analyse" class="action-link">
-                <div class="al-icon"><i class="ti ti-brain"></i></div>
-                <div class="al-text"><div class="al-title">Analyser un match</div><div class="al-sub">Oracle IA</div></div>
-              </a>
-              <a href="/coupons" class="action-link gold-act">
-                <div class="al-icon"><i class="ti ti-ticket"></i></div>
-                <div class="al-text"><div class="al-title">Coupons du jour</div><div class="al-sub">3 niveaux de risque</div></div>
-              </a>
-              <a href="/parrainage" class="action-link">
-                <div class="al-icon"><i class="ti ti-gift"></i></div>
-                <div class="al-text"><div class="al-title">Parrainer</div><div class="al-sub">7 jours / filleul</div></div>
-              </a>
-              <a href="/checkout" class="action-link" id="action-checkout">
-                <div class="al-icon"><i class="ti ti-crown"></i></div>
-                <div class="al-text"><div class="al-title">Mes plans</div><div class="al-sub">Gérer</div></div>
-              </a>
-            </div>
-
-            <!-- Carte Telegram Elite (visible uniquement plan Elite) -->
-            <div id="tg-elite-card" style="display:none;padding:0 18px 16px">
-              <div class="tg-card">
-                <div class="tg-card-hd">
-                  <div class="tg-card-ic"><i class="ti ti-brand-telegram"></i></div>
-                  <div>
-                    <div class="tg-card-title">Canal Telegram Elite</div>
-                    <div class="tg-card-sub">Accès exclusif réservé aux membres Elite</div>
-                  </div>
-                </div>
-                <button class="btn-tg" id="btn-tg-access" onclick="getTgAccess()">
-                  <i class="ti ti-brand-telegram"></i> Rejoindre le canal privé
-                </button>
-                <div class="tg-link-box" id="tg-link-box">
-                  <div class="tg-link-url" id="tg-link-url">—</div>
-                  <button class="btn-copy-tg" onclick="copyTgLink()">
-                    <i class="ti ti-copy"></i> Copier et rejoindre
-                  </button>
-                </div>
-                <div class="tg-msg" id="tg-msg"></div>
-              </div>
-            </div>
-          </div>
 
           <!-- Coupon du jour -->
           <div class="card fu fu3">
@@ -1633,7 +1650,7 @@ async function loadCoupon(token, plan) {
         html += `<div class="coupon-item"><div class="ci-flag">⚽</div><div class="ci-info"><div class="ci-match">${match}</div><div class="ci-league">${s.league||''}</div></div><div class="ci-right"><div class="ci-pick">${s.pick||'1X2'}</div><div class="ci-cote">×${cote.toFixed(2)}</div></div></div>`
       })
     } else {
-      html += `<div style="text-align:center;padding:12px;border-radius:10px;background:rgba(245,200,66,.04);border:1px dashed rgba(245,200,66,.2);margin-bottom:8px"><div style="font-size:12px;font-weight:700;color:var(--mid)">${safe.title||'Coupon Sûr'} — ${safe.selections_count||3} sélections</div><div style="font-size:11px;color:var(--lo);margin-top:3px">Confiance ${safe.confidence||75}%</div><a href="/checkout" style="display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:8px 16px;border-radius:8px;background:var(--gold);color:#000;font-size:11px;font-weight:800;text-decoration:none"><i class="ti ti-lock-open"></i> Débloquer — dès 750 F</a></div>`
+      html += `<div style="text-align:center;padding:12px;border-radius:10px;background:rgba(245,200,66,.04);border:1px dashed rgba(245,200,66,.2);margin-bottom:8px"><div style="font-size:12px;font-weight:700;color:var(--mid)">${safe.title||'Coupon Sûr'} — ${safe.selections_count||3} sélections</div><div style="font-size:11px;color:var(--lo);margin-top:3px">Probabilités estimatives</div><a href="/checkout" style="display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:8px 16px;border-radius:8px;background:var(--gold);color:#000;font-size:11px;font-weight:800;text-decoration:none"><i class="ti ti-lock-open"></i> Débloquer — dès 500 F</a></div>`
     }
 
     html += `<div class="coupon-total"><div><div class="ct-lbl">Cote totale</div><div style="font-size:10px;color:var(--lo);margin-top:1px">${safe.selections_count||sels.length} sélections</div></div><div class="ct-val">×${total.toFixed(2)}</div></div>`
@@ -1745,12 +1762,19 @@ async function init() {
     applyAccessGates(ePlan)
     showTgCard(ePlan)
 
-    // Bannière d'impersonation (vue admin sur un autre compte)
-    if (new URLSearchParams(location.search).get('impersonated') === '1') {
+    // Mode utilisateur de l’administrateur ou consultation d’un compte client.
+    const viewParams = new URLSearchParams(location.search)
+    const adminSessionAvailable = Boolean(localStorage.getItem('admin_token'))
+    const ownAdminPreview = viewParams.get('admin_preview') === '1' && adminSessionAvailable
+    const userImpersonation = viewParams.get('impersonated') === '1' && adminSessionAvailable
+    if (ownAdminPreview || userImpersonation) {
       const banner = $('impersonate-banner')
       if (banner) {
         banner.style.display = 'flex'
-        $('impersonate-banner-text').textContent = `Vue admin — connecté en tant que ${firstName} (${authUser.email})`
+        $('impersonate-banner-text').textContent = ownAdminPreview
+          ? 'Aperçu de l’espace utilisateur — session administrateur conservée.'
+          : `Vue utilisateur — ${firstName} (${authUser.email})`
+        $('admin-preview-return').style.display = 'inline-flex'
       }
     }
 
@@ -1883,6 +1907,11 @@ window.copyTgLink = function() {
 
 // ── LOGOUT ──
 window.doLogout = async function() {
+  const viewParams = new URLSearchParams(location.search)
+  if (localStorage.getItem('admin_token') && (viewParams.get('admin_preview') === '1' || viewParams.get('impersonated') === '1')) {
+    window.location.replace('/admin.html')
+    return
+  }
   const _t = localStorage.getItem('sb_access_token') || sessionStorage.getItem('bp_token')
   if (_t) fetch(`${S}/auth/v1/logout`, { method:'POST', headers:{ apikey:AK, Authorization:`Bearer ${_t}` } }).catch(()=>{})
   ;['sb_access_token','sb_refresh_token','sb_user_id','bp_plan','bp_prenom'].forEach(k => localStorage.removeItem(k))
