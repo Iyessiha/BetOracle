@@ -4,7 +4,7 @@
 **Périmètre :** pages publiques, parcours d’onboarding, inscription, analyse, tarifs/paiement et espace membre.  
 **Méthode :** revue statique du dépôt (HTML/CSS/JS, routes et documentation), parcours reconstruits à partir du code. Aucun test utilisateur, accès aux analytics de production, ni test navigateur/backend n’a été réalisé : les constats ci-dessous sont des constats de conception/code, pas une mesure des taux de conversion.
 
-> **État après correctifs (8 décembre 2026) :** le parcours simulé a été retiré au profit de l’inscription réelle ; les champs de mot de passe ne sont plus demandés dans un onboarding sans création de compte ; les prix publics ont été alignés sur l’API de paiement ; l’offre VIP non achetable et les taux de confiance statiques non sourcés ont été retirés. Les constats ci-dessous décrivent l’état observé pendant l’audit initial. Les tests utilisateur et la vérification de production restent à faire.
+> **État après correctifs (8 décembre 2026) :** le parcours simulé a été retiré au profit de l’inscription réelle ; les champs de mot de passe ne sont plus demandés dans un onboarding sans création de compte ; les prix publics ont été alignés sur l’API de paiement ; l’offre VIP non achetable et les taux de confiance statiques non sourcés ont été retirés. Le tableau de bord a ensuite été réordonné pour placer les actions courantes avant les indicateurs, et l’interface admin dispose d’un basculeur vers l’espace utilisateur avec un retour visible vers l’administration. Les constats ci-dessous décrivent l’état observé pendant l’audit initial. Les tests utilisateur et la vérification de production restent à faire.
 
 ## Synthèse
 
