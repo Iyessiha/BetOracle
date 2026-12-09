@@ -1,30 +1,29 @@
 // supabase/functions/oracle/index.ts
-// L'Oracle v3 — 6 sources open source + Claude AI (Anthropic)
+// Oracle football : forme récente, probabilités de Poisson et calibration sur résultats vérifiés
 //
 // Sources intégrées :
 //   [1] api-sports.io            → stats officielles (forme, H2H, standings)
-//   [2] smartbetsAPI logic       → algo prédictif non-ML (GPL-3.0)
-//                                  github.com/Simatwa/smartbetsAPI
-//   [3] EasySoccerData/Sofascore → forme équipes sans clé
-//                                  github.com/manucabral/EasySoccerData
+//   [2] Modèle de Poisson alimenté par les buts et résultats récents
+//   [3] API-Sports fixtures       → résultats récents sur les IDs d’équipes officiels
 //   [4] football-news-api        → actualités via NewsAPI
 //                                  github.com/arkasarkar2000/football-news-api
 //   [5] LiveOddsApiAndGoalAlerts → cotes marché + value bets
 //                                  github.com/jliakosgr/LiveOddsApiAndGoalAlerts
-//   [6] football-database        → données JSON 2024/25 fallback
+//   [6] football-database        → classement de la saison courante (fallback)
 //                                  github.com/oritzio/football-database
 //   [7] Claude AI (Anthropic)    → analyse narrative intelligente
 //                                  claude-haiku-4-5-20251001
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { calibrateOutcomes, poissonGoalMarkets, poissonOutcomes } from "../_shared/football-model.ts";
+import { refreshYesterdayFeedback } from "../_shared/model-feedback.ts";
 
 const SUPABASE_URL    = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_KEY    = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const API_SPORTS_KEY  = Deno.env.get("API_SPORTS_KEY") ?? "";
 const NEWS_API_KEY    = Deno.env.get("NEWS_API_KEY") ?? "";
 const ANTHROPIC_KEY   = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
-const SOFASCORE_BASE  = "https://api.sofascore.com/api/v1";
 const FBDB_BASE       = "https://raw.githubusercontent.com/oritzio/football-database/main";
 const ANTHROPIC_BASE  = "https://api.anthropic.com/v1/messages";
 // Modèle : claude-haiku-4-5-20251001 — rapide + économique pour analyses temps réel
@@ -41,38 +40,46 @@ function json(d: unknown, s = 200) {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// [2] ALGORITHME SMARTBETS — github.com/Simatwa/smartbetsAPI (GPL-3.0)
+// [2] PROBABILITÉS POISSON — forme récente + correction statistique prudente
 // ══════════════════════════════════════════════════════════════════════
-function smartbetsPredict(p: {
+function predictMatch(p: {
   homeWins: number; homeDraws: number; homeLosses: number;
   homeGoalsF: number; homeGoalsA: number;
   awayWins: number; awayDraws: number; awayLosses: number;
   awayGoalsF: number; awayGoalsA: number;
-  homePosition?: number; awayPosition?: number;
+  recentHome?: any; recentAway?: any; calibration?: any;
 }) {
-  const hT = p.homeWins + p.homeDraws + p.homeLosses || 1;
-  const aT = p.awayWins + p.awayDraws + p.awayLosses || 1;
-  const hGF = p.homeGoalsF / hT, hGA = p.homeGoalsA / hT;
-  const aGF = p.awayGoalsF / aT, aGA = p.awayGoalsA / aT;
-  const xgH = (hGF + aGA) / 2, xgA = (aGF + hGA) / 2;
-  const g = Math.round((xgH + xgA) * 10) / 10;
-  const gg   = Math.round(Math.min(95, Math.max(20, (1 - Math.exp(-xgH)) * (1 - Math.exp(-xgA)) * 100)));
-  const ov15 = Math.round(Math.min(95, Math.max(20, (1 - Math.exp(-(xgH + xgA))) * 70 + 15)));
-  const ov25 = Math.round(Math.min(90, Math.max(10, (1 - Math.exp(-(xgH + xgA))) * 55 + 5)));
-  const ov35 = Math.round(Math.min(80, Math.max(5,  (1 - Math.exp(-(xgH + xgA))) * 35)));
-  const posAdj = ((p.homePosition ?? 10) - (p.awayPosition ?? 10)) * 0.5;
-  let p1 = (p.homeWins / hT * 60) + (hGF - hGA) * 5 - posAdj;
-  let p2 = (p.awayWins / aT * 60) + (aGF - hGA) * 5 + posAdj;
-  let px = 100 - p1 - p2;
-  const tot = Math.abs(p1) + Math.abs(px) + Math.abs(p2) || 100;
-  p1 = Math.round(Math.max(5, Math.min(85, (p1 / tot) * 100)));
-  p2 = Math.round(Math.max(5, Math.min(85, (p2 / tot) * 100)));
-  px = 100 - p1 - p2;
-  const scores: Record<string, number> = { "1": p1, "x": px, "2": p2, "1x": p1+px, "2x": p2+px };
-  const picks:  Record<string, number> = { ...scores, gg, ov15, ov25, ov35 };
+  const hN = p.homeWins + p.homeDraws + p.homeLosses;
+  const aN = p.awayWins + p.awayDraws + p.awayLosses;
+  const hGF = p.homeGoalsF / hN, hGA = p.homeGoalsA / hN;
+  const aGF = p.awayGoalsF / aN, aGA = p.awayGoalsA / aN;
+  const blend = (seasonValue: number, recent: number, count: number) => {
+    const weight = count >= 3 ? Math.min(0.35, count / 15) : 0;
+    return seasonValue * (1 - weight) + recent * weight;
+  };
+  const homeFor = blend(hGF, p.recentHome?.avg_goals_for ?? hGF, p.recentHome?.matches ?? 0);
+  const homeAgainst = blend(hGA, p.recentHome?.avg_goals_against ?? hGA, p.recentHome?.matches ?? 0);
+  const awayFor = blend(aGF, p.recentAway?.avg_goals_for ?? aGF, p.recentAway?.matches ?? 0);
+  const awayAgainst = blend(aGA, p.recentAway?.avg_goals_against ?? aGA, p.recentAway?.matches ?? 0);
+  const xgH = Math.max(0.15, Math.min(4.5, (homeFor + awayAgainst) / 2 * 1.08));
+  const xgA = Math.max(0.15, Math.min(4.5, (awayFor + homeAgainst) / 2 * 0.92));
+  const base = poissonOutcomes(xgH, xgA);
+  const calibrated = calibrateOutcomes(base, p.calibration);
+  const p1 = Math.round(calibrated.probabilities.home * 100);
+  const p2 = Math.round(calibrated.probabilities.away * 100);
+  const px = 100 - p1 - p2;
+  const goals = poissonGoalMarkets(xgH, xgA);
+  const scores: Record<string, number> = { "1": p1, "x": px, "2": p2, "1x": p1 + px, "2x": p2 + px };
+  const picks: Record<string, number> = { ...scores, gg: goals.btts, ov15: goals.over15, ov25: goals.over25, ov35: goals.over35 };
   const result = Object.entries(scores).reduce((a, b) => a[1] > b[1] ? a : b)[0];
-  const pick   = Object.entries(picks).reduce((a, b) => a[1] > b[1] ? a : b)[0];
-  return { g, gg, ov15, ov25, ov35, choice: Math.round(scores[result]), result, pick, p1, px, p2, xgH, xgA };
+  const pick = Object.entries(picks).reduce((a, b) => a[1] > b[1] ? a : b)[0];
+  return {
+    g: Math.round((xgH + xgA) * 10) / 10,
+    gg: goals.btts, ov15: goals.over15, ov25: goals.over25, ov35: goals.over35,
+    choice: scores[result], result, pick, p1, px, p2, xgH, xgA,
+    calibration: calibrated.info,
+    base_probabilities: base,
+  };
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -88,6 +95,81 @@ async function apiSports(endpoint: string) {
     return d.response ?? null;
   } catch { return null; }
 }
+function footballSeason(date = new Date()): number {
+  return date.getUTCMonth() >= 6 ? date.getUTCFullYear() : date.getUTCFullYear() - 1;
+}
+
+function normalizeName(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+const TEAM_SEARCH_ALIASES: Record<string, string[]> = {
+  psg: ["Paris Saint Germain"],
+  lyon: ["Olympique Lyonnais"],
+  marseille: ["Olympique Marseille"],
+  monaco: ["AS Monaco"],
+  dortmund: ["Borussia Dortmund"],
+  bresil: ["Brazil"],
+  "etats unis": ["USA"],
+  "manchester city": ["Manchester City FC"],
+  "manchester united": ["Manchester United FC"],
+};
+
+async function resolveTeam(name: string) {
+  const query = normalizeName(name);
+  const alternatives = TEAM_SEARCH_ALIASES[query] || [];
+  for (const searchName of [name, ...alternatives]) {
+    const rows = await apiSports(`teams?search=${encodeURIComponent(searchName)}`);
+    if (!Array.isArray(rows)) continue;
+    const exact = rows.filter((row: any) => normalizeName(row.team?.name || "") === normalizeName(searchName));
+    if (exact.length === 1) return exact[0].team;
+    const partial = rows.filter((row: any) => {
+      const candidate = normalizeName(row.team?.name || "");
+      const needle = normalizeName(searchName);
+      return candidate && needle && (candidate.includes(needle) || needle.includes(candidate));
+    });
+    if (partial.length === 1) return partial[0].team;
+    if (rows.length === 1) return rows[0].team;
+  }
+  return null;
+}
+
+const LEAGUE_ALIASES: Array<{ id: number; names: string[] }> = [
+  { id: 2, names: ["champions league", "ligue des champions", "ucl"] },
+  { id: 39, names: ["premier league", "premier league anglaise"] },
+  { id: 61, names: ["ligue 1", "ligue 1 france"] },
+  { id: 140, names: ["la liga", "liga"] },
+  { id: 78, names: ["bundesliga"] },
+  { id: 135, names: ["serie a"] },
+  { id: 1, names: ["coupe du monde", "world cup", "fifa world cup"] },
+  { id: 3, names: ["europa league", "ligue europa"] },
+];
+
+async function resolveLeague(teamAId: number, teamBId: number, requestedName = "") {
+  const season = footballSeason();
+  const [leaguesA, leaguesB] = await Promise.all([
+    apiSports(`leagues?team=${teamAId}&season=${season}`),
+    apiSports(`leagues?team=${teamBId}&season=${season}`),
+  ]);
+  if (!Array.isArray(leaguesA) || !Array.isArray(leaguesB)) return null;
+  const otherIds = new Set(leaguesB.map((row: any) => Number(row.league?.id)).filter(Number.isFinite));
+  const common = leaguesA.filter((row: any) => otherIds.has(Number(row.league?.id)));
+  const query = normalizeName(requestedName);
+  if (query) {
+    const alias = LEAGUE_ALIASES.find(entry => entry.names.some(name => normalizeName(name) === query || query.includes(normalizeName(name))));
+    const named = common.find((row: any) => {
+      const name = normalizeName(row.league?.name || "");
+      return name === query || name.includes(query) || query.includes(name);
+    });
+    const mapped = alias && common.find((row: any) => Number(row.league?.id) === alias.id);
+    if (named || mapped) return Number((named || mapped).league.id);
+    return null;
+  }
+  const priority = [2, 39, 61, 140, 78, 135, 1, 3];
+  const selected = common.find((row: any) => priority.includes(Number(row.league?.id))) || common[0];
+  return selected ? Number(selected.league.id) : null;
+}
+
 function extractStats(s: any) {
   const f = s?.fixtures;
   return {
@@ -100,60 +182,68 @@ function extractStats(s: any) {
     teamLogo: s?.team?.logo ?? "",
   };
 }
-function getPos(standings: any, teamId: number): number {
-  if (!standings?.[0]?.league?.standings) return 10;
+function getPos(standings: any, teamId: number): number | null {
+  if (!standings?.[0]?.league?.standings) return null;
   for (const g of standings[0].league.standings) {
     const e = g.find((e: any) => e.team?.id === teamId);
     if (e) return e.rank;
   }
-  return 10;
+  return null;
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// [3] SOFASCORE — EasySoccerData pattern
+// [3] FORME RÉCENTE — résultats API-Sports avec IDs officiels cohérents
 // ══════════════════════════════════════════════════════════════════════
-async function fetchSofascore(teamId: number) {
-  try {
-    const r = await fetch(`${SOFASCORE_BASE}/team/${teamId}/events/last/0`, {
-      headers: { "User-Agent": "Mozilla/5.0" },
-    });
-    const d = await r.json();
-    const events = (d?.events ?? []).slice(-6);
-    const form = events.map((e: any) => {
-      const isH = e.homeTeam?.id === teamId;
-      const hg = e.homeScore?.current ?? 0, ag = e.awayScore?.current ?? 0;
-      if (isH) return hg > ag ? "W" : hg === ag ? "D" : "L";
-      return ag > hg ? "W" : ag === hg ? "D" : "L";
-    });
-    const agf = events.reduce((s: number, e: any) => {
-      const isH = e.homeTeam?.id === teamId;
-      return s + (isH ? (e.homeScore?.current ?? 0) : (e.awayScore?.current ?? 0));
-    }, 0) / (events.length || 1);
-    const aga = events.reduce((s: number, e: any) => {
-      const isH = e.homeTeam?.id === teamId;
-      return s + (isH ? (e.awayScore?.current ?? 0) : (e.homeScore?.current ?? 0));
-    }, 0) / (events.length || 1);
-    const wins = form.filter((r: string) => r === "W").length;
-    return {
-      form, form_str: form.join(""),
-      form_label: wins >= 4 ? "🔥 Grande forme" : wins >= 3 ? "✅ Bonne forme" : wins >= 2 ? "⚡ Instable" : "❌ Mauvaise forme",
-      avg_goals_for: Math.round(agf * 10) / 10,
-      avg_goals_against: Math.round(aga * 10) / 10,
-      source: "sofascore",
-    };
-  } catch { return null; }
+async function fetchRecentForm(teamId: number, leagueId: number) {
+  const fixtures = await apiSports(`fixtures?team=${teamId}&league=${leagueId}&last=8&season=${footballSeason()}`);
+  if (!Array.isArray(fixtures)) return null;
+  const completed = fixtures.filter((f: any) =>
+    ["FT", "AET", "PEN"].includes(f.fixture?.status?.short) && f.goals?.home != null && f.goals?.away != null
+  ).sort((a: any, b: any) => new Date(a.fixture?.date ?? 0).getTime() - new Date(b.fixture?.date ?? 0).getTime()).slice(-5);
+  if (completed.length < 3) return null;
+  const form = completed.map((f: any) => {
+    const isHome = f.teams?.home?.id === teamId;
+    const scored = Number(isHome ? f.goals.home : f.goals.away);
+    const conceded = Number(isHome ? f.goals.away : f.goals.home);
+    return scored > conceded ? "W" : scored === conceded ? "D" : "L";
+  });
+  const goals = completed.reduce((acc: any, f: any) => {
+    const isHome = f.teams?.home?.id === teamId;
+    acc.for += Number(isHome ? f.goals.home : f.goals.away);
+    acc.against += Number(isHome ? f.goals.away : f.goals.home);
+    return acc;
+  }, { for: 0, against: 0 });
+  const wins = form.filter((r: string) => r === "W").length;
+  return {
+    form, form_str: form.join(""), matches: completed.length,
+    form_label: wins >= 4 ? "🔥 Grande forme" : wins >= 3 ? "✅ Bonne forme" : wins >= 2 ? "⚡ Instable" : "❌ Mauvaise forme",
+    avg_goals_for: goals.for / completed.length,
+    avg_goals_against: goals.against / completed.length,
+    source: "api-sports.io",
+  };
+}
+
+async function findUpcomingFixture(teamAId: number, teamBId: number, leagueId: number) {
+  const fixtures = await apiSports(`fixtures?team=${teamAId}&league=${leagueId}&next=10&season=${footballSeason()}`);
+  if (!Array.isArray(fixtures)) return null;
+  return fixtures.find((fixture: any) =>
+    fixture.teams?.home?.id === teamAId
+    && fixture.teams?.away?.id === teamBId
+    && ["NS", "TBD"].includes(fixture.fixture?.status?.short)
+  ) ?? null;
 }
 
 // ══════════════════════════════════════════════════════════════════════
 // [6] FOOTBALL-DATABASE fallback — github.com/oritzio/football-database
 // ══════════════════════════════════════════════════════════════════════
-const LEAGUE_FILES: Record<number, string> = {
-  2: "champions-league/2024-2025", 39: "premier-league/2024-2025",
-  61: "ligue-1/2024-2025", 140: "la-liga/2024-2025",
-  135: "serie-a/2024-2025", 78: "bundesliga/2024-2025",
+const LEAGUE_SLUGS: Record<number, string> = {
+  2: "champions-league", 39: "premier-league", 61: "ligue-1",
+  140: "la-liga", 135: "serie-a", 78: "bundesliga",
 };
 async function fetchFBDB(leagueId: number, teamName: string) {
-  const path = LEAGUE_FILES[leagueId];
+  const slug = LEAGUE_SLUGS[leagueId];
+  const season = footballSeason();
+  const path = slug ? `${slug}/${season}-${season + 1}` : null;
   if (!path) return null;
   try {
     const r = await fetch(`${FBDB_BASE}/${path}/standings.json`);
@@ -234,7 +324,7 @@ function detectValueBets(p1: number, px: number, p2: number, odds: any) {
 async function claudeAnalysis(data: {
   teamA: string; teamB: string; league: string;
   smart: any; h2h: any; sofaA: any; sofaB: any;
-  posA: number; posB: number; valueBets: any[];
+  posA: number | null; posB: number | null; valueBets: any[];
   news: any[];
 }): Promise<{ narrative: string; recommendation: string; risk_warning: string } | null> {
   if (!ANTHROPIC_KEY) return null;
@@ -247,8 +337,9 @@ DONNÉES :
 - Probabilités : 1=${data.smart.p1}%, X=${data.smart.px}%, 2=${data.smart.p2}%
 - xG domicile: ${Math.round(data.smart.xgH * 10) / 10} | xG extérieur: ${Math.round(data.smart.xgA * 10) / 10}
 - BTTS: ${data.smart.gg}% | Over 1.5: ${data.smart.ov15}% | Over 2.5: ${data.smart.ov25}%
-- Pick algorithmique: ${data.smart.pick} (${data.smart.choice}% de confiance)
-- Classement: ${data.teamA} #${data.posA} | ${data.teamB} #${data.posB}
+- Pick algorithmique: ${data.smart.pick} (${data.smart.choice}% de probabilité du pick)
+- Calibration: ${data.smart.calibration.applied ? `active sur ${data.smart.calibration.sample_size} fixtures réglées (score Brier moyen ${data.smart.calibration.mean_brier ?? "N/D"})` : `non appliquée, ${data.smart.calibration.sample_size}/20 fixtures réglées minimum`}
+- Classement: ${data.teamA} #${data.posA ?? "N/D"} | ${data.teamB} #${data.posB ?? "N/D"}
 - Forme ${data.teamA}: ${data.sofaA?.form_str ?? "N/D"} (${data.sofaA?.form_label ?? "N/D"})
 - Forme ${data.teamB}: ${data.sofaB?.form_str ?? "N/D"} (${data.sofaB?.form_label ?? "N/D"})
 - H2H (${data.h2h.total} matchs): ${data.teamA} ${data.h2h.wins_a}V — ${data.h2h.draws}N — ${data.h2h.wins_b}V ${data.teamB}
@@ -311,20 +402,56 @@ serve(async (req) => {
           >= ["free","starter","pro","elite"].indexOf(min);
     };
 
-    const { team_a_id, team_b_id, league_id = 2, fixture_id } = await req.json();
-    if (!team_a_id || !team_b_id) return json({ error: "team_a_id et team_b_id requis" }, 400);
+    const requestData = await req.json();
+    let team_a_id = Number(requestData.team_a_id) || 0;
+    let team_b_id = Number(requestData.team_b_id) || 0;
+    let league_id = Number(requestData.league_id) || 0;
+    const teamAQuery = String(requestData.team_a_name || "").trim();
+    const teamBQuery = String(requestData.team_b_name || "").trim();
+    const leagueName = String(requestData.league_name || "").trim();
+    let requestedFixtureId = Number(requestData.fixture_id) || 0;
+    if ((!team_a_id || !team_b_id) && (!teamAQuery || !teamBQuery)) {
+      return json({ error: "Indique les identifiants ou les noms des deux équipes", code: "TEAMS_REQUIRED" }, 400);
+    }
+    if (!API_SPORTS_KEY) return json({ error: "Source de données indisponible", code: "DATA_SOURCE_UNAVAILABLE" }, 503);
+    if (!team_a_id || !team_b_id) {
+      const [resolvedA, resolvedB] = await Promise.all([resolveTeam(teamAQuery), resolveTeam(teamBQuery)]);
+      if (!resolvedA || !resolvedB) {
+        return json({ error: "Une équipe est introuvable ou son nom est ambigu. Choisis le nom officiel affiché par l’API.", code: "TEAM_NOT_RESOLVED" }, 422);
+      }
+      team_a_id = Number(resolvedA.id);
+      team_b_id = Number(resolvedB.id);
+    }
+    if (!Number.isInteger(team_a_id) || !Number.isInteger(team_b_id) || team_a_id === team_b_id) {
+      return json({ error: "Identifiants d’équipes invalides", code: "INVALID_TEAMS" }, 400);
+    }
+    if (!league_id) league_id = Number(await resolveLeague(team_a_id, team_b_id, leagueName)) || 0;
+    if (!Number.isInteger(league_id) || league_id <= 0) {
+      return json({ error: "Impossible de déterminer une compétition commune. Précise la ligue du match.", code: "LEAGUE_NOT_RESOLVED" }, 422);
+    }
 
     // ── COLLECTE PARALLÈLE — toutes sources ──
-    const [rawA, rawB, rawH2H, rawStand, rawOdds, sofaA, sofaB] = await Promise.all([
-      apiSports(`teams/statistics?team=${team_a_id}&league=${league_id}&season=2024`),
-      apiSports(`teams/statistics?team=${team_b_id}&league=${league_id}&season=2024`),
+    const [rawA, rawB, rawH2H, rawStand, rawOddsInitial, formA, formB, fixtureMeta] = await Promise.all([
+      apiSports(`teams/statistics?team=${team_a_id}&league=${league_id}&season=${footballSeason()}`),
+      apiSports(`teams/statistics?team=${team_b_id}&league=${league_id}&season=${footballSeason()}`),
       apiSports(`fixtures/headtohead?h2h=${team_a_id}-${team_b_id}&last=10`),
-      apiSports(`standings?league=${league_id}&season=2024`),
-      hasPlan("pro") && fixture_id ? fetchOdds(fixture_id) : Promise.resolve(null),
-      fetchSofascore(team_a_id), fetchSofascore(team_b_id),
+      apiSports(`standings?league=${league_id}&season=${footballSeason()}`),
+      hasPlan("pro") && requestedFixtureId ? fetchOdds(requestedFixtureId) : Promise.resolve(null),
+      fetchRecentForm(team_a_id, league_id), fetchRecentForm(team_b_id, league_id),
+      requestedFixtureId
+        ? apiSports(`fixtures?id=${requestedFixtureId}`).then((rows: any) => Array.isArray(rows) ? rows[0] : null)
+        : findUpcomingFixture(team_a_id, team_b_id, league_id),
     ]);
 
+    let rawOdds = rawOddsInitial;
     const stA = extractStats(rawA), stB = extractStats(rawB);
+    const validFixture = fixtureMeta
+      && fixtureMeta.teams?.home?.id === team_a_id
+      && fixtureMeta.teams?.away?.id === team_b_id
+      && ["NS", "TBD"].includes(fixtureMeta.fixture?.status?.short)
+      && new Date(fixtureMeta.fixture?.date || 0).getTime() > Date.now()
+      ? fixtureMeta : null;
+    if (hasPlan("pro") && validFixture && !rawOdds) rawOdds = await fetchOdds(validFixture.fixture.id);
     const posA = getPos(rawStand, team_a_id), posB = getPos(rawStand, team_b_id);
 
     // Fallback football-database [6] si stats manquantes
@@ -335,13 +462,24 @@ serve(async (req) => {
     if (dbA) { stA.wins = stA.wins || dbA.wins || 0; stA.draws = stA.draws || dbA.draws || 0; stA.losses = stA.losses || dbA.losses || 0; stA.goalsF = stA.goalsF || dbA.gf || 0; stA.goalsA = stA.goalsA || dbA.ga || 0; }
     if (dbB) { stB.wins = stB.wins || dbB.wins || 0; stB.draws = stB.draws || dbB.draws || 0; stB.losses = stB.losses || dbB.losses || 0; stB.goalsF = stB.goalsF || dbB.gf || 0; stB.goalsA = stB.goalsA || dbB.ga || 0; }
 
-    // [2] Algorithme smartbets
-    const smart = smartbetsPredict({
+    const sampleA = stA.wins + stA.draws + stA.losses;
+    const sampleB = stB.wins + stB.draws + stB.losses;
+    if (sampleA < 3 || sampleB < 3 || stA.goalsF + stA.goalsA + stB.goalsF + stB.goalsA <= 0) {
+      return json({ error: "Données statistiques insuffisantes pour produire une analyse fiable", code: "INSUFFICIENT_DATA", available: { equipe_a: sampleA, equipe_b: sampleB } }, 422);
+    }
+
+    // La première analyse du jour synchronise une seule fois les scores finaux de la veille.
+    await refreshYesterdayFeedback(supabase, API_SPORTS_KEY);
+    const { data: calibrationRow } = await supabase.from("model_calibration")
+      .select("sample_size,home_bias,draw_bias,away_bias,mean_brier,updated_at").eq("id", true).maybeSingle();
+
+    // Modèle Poisson pondéré par la forme récente vérifiée; biais réajusté avec les prévisions déjà réglées.
+    const smart = predictMatch({
       homeWins: stA.wins, homeDraws: stA.draws, homeLosses: stA.losses,
       homeGoalsF: stA.goalsF, homeGoalsA: stA.goalsA,
       awayWins: stB.wins, awayDraws: stB.draws, awayLosses: stB.losses,
       awayGoalsF: stB.goalsF, awayGoalsA: stB.goalsA,
-      homePosition: posA, awayPosition: posB,
+      recentHome: formA, recentAway: formB, calibration: calibrationRow,
     });
 
     // H2H
@@ -351,7 +489,7 @@ serve(async (req) => {
       wins_a: fx.filter((f: any) => f.teams?.home?.id === team_a_id ? f.goals?.home > f.goals?.away : f.goals?.away > f.goals?.home).length,
       draws: fx.filter((f: any) => f.goals?.home === f.goals?.away).length,
       wins_b: 0,
-      avg_goals: fx.length ? Math.round(fx.reduce((s: number, f: any) => s + (f.goals?.home || 0) + (f.goals?.away || 0), 0) / fx.length * 10) / 10 : 2.5,
+      avg_goals: fx.length ? Math.round(fx.reduce((s: number, f: any) => s + (f.goals?.home || 0) + (f.goals?.away || 0), 0) / fx.length * 10) / 10 : null,
       last_5: fx.slice(-5).map((f: any) => ({
         date: f.fixture?.date?.slice(0, 10), score: `${f.goals?.home}-${f.goals?.away}`,
         win: f.teams?.home?.id === team_a_id
@@ -370,32 +508,36 @@ serve(async (req) => {
     // Score confiance
     const srcCount = [
       stA.wins + stA.draws > 3, stB.wins + stB.draws > 3, h2h.total > 0,
-      !!sofaA, !!sofaB, posA < 25, posB < 25, !!rawOdds, !!dbA || !!dbB,
+      !!formA, !!formB, posA !== null && posA < 25, posB !== null && posB < 25, !!rawOdds, !!dbA || !!dbB,
     ].filter(Boolean).length;
-    const confidence = Math.round(48 + srcCount * 5.5 + Math.random() * 4);
+    const sampleScore = Math.min(1, Math.min(sampleA, sampleB) / 8);
+    const sourceScore = Math.min(1, srcCount / 7);
+    const calibrationBonus = Math.min(6, Math.floor((Number(calibrationRow?.sample_size) || 0) / 10));
+    const confidence = Math.min(92, Math.round(42 + sampleScore * 32 + sourceScore * 14 + calibrationBonus));
 
     // [7] CLAUDE AI — analyse narrative (plan starter+)
     const aiAnalysis = hasPlan("starter") ? await claudeAnalysis({
       teamA: stA.teamName || `Équipe ${team_a_id}`,
       teamB: stB.teamName || `Équipe ${team_b_id}`,
       league: `Ligue ${league_id}`,
-      smart, h2h, sofaA, sofaB, posA, posB, valueBets, news,
+      smart, h2h, sofaA: formA, sofaB: formB, posA, posB, valueBets, news,
     }) : null;
 
     // Scénarios (plan pro)
     const scenarios = hasPlan("pro") ? [
-      { label: `Victoire ${stA.teamName || "Domicile"}`, pick: "1", proba: smart.p1, score_est: `${Math.max(1, Math.round(smart.xgH))}-${Math.max(0, Math.round(smart.xgA) - 1)}`, key_factor: posA < posB ? "Meilleur classement" : "Forme récente" },
+      { label: `Victoire ${stA.teamName || "Domicile"}`, pick: "1", proba: smart.p1, score_est: `${Math.max(1, Math.round(smart.xgH))}-${Math.max(0, Math.round(smart.xgA) - 1)}`, key_factor: posA !== null && posB !== null && posA < posB ? "Meilleur classement" : "Forme récente" },
       { label: "Match nul", pick: "X", proba: smart.px, score_est: "1-1", key_factor: "Équipes de valeur similaire" },
-      { label: `Victoire ${stB.teamName || "Extérieur"}`, pick: "2", proba: smart.p2, score_est: `${Math.max(0, Math.round(smart.xgH) - 1)}-${Math.max(1, Math.round(smart.xgA))}`, key_factor: posB < posA ? "Mieux classé" : "Force offensive" },
+      { label: `Victoire ${stB.teamName || "Extérieur"}`, pick: "2", proba: smart.p2, score_est: `${Math.max(0, Math.round(smart.xgH) - 1)}-${Math.max(1, Math.round(smart.xgA))}`, key_factor: posA !== null && posB !== null && posB < posA ? "Mieux classé" : "Force offensive" },
     ] : null;
 
     const sources = [
       API_SPORTS_KEY ? "api-sports.io" : null,
-      sofaA || sofaB ? "sofascore (EasySoccerData)" : null,
+      formA || formB ? "api-sports-forme-récente" : null,
+      smart.calibration.applied ? "calibration-sur-résultats-réels" : null,
       dbA || dbB ? "football-database" : null,
       rawOdds ? "live-odds (LiveOddsAPI)" : null,
       news.length > 0 ? "football-news-api" : null,
-      "smartbetsAPI-algo",
+      "poisson-forme-récente",
       aiAnalysis ? `claude-ai (${CLAUDE_MODEL})` : null,
     ].filter(Boolean);
 
@@ -406,7 +548,7 @@ serve(async (req) => {
       xg_home: Math.round(smart.xgH * 10) / 10, xg_away: Math.round(smart.xgA * 10) / 10,
       positions: { a: posA, b: posB },
       standings_a: dbA, standings_b: dbB,
-      form_a: sofaA, form_b: sofaB,
+      form_a: formA, form_b: formB,
       h2h,
       market_odds: rawOdds,
       value_bets: hasPlan("pro") ? valueBets : null,
@@ -415,6 +557,8 @@ serve(async (req) => {
       // [7] Analyse Claude
       ai_analysis: aiAnalysis,
       confidence,
+      calibration: smart.calibration,
+      confidence_basis: { samples: { a: sampleA, b: sampleB }, calibration_samples: Number(calibrationRow?.sample_size) || 0 },
       risk_level: confidence > 78 ? "faible" : confidence > 65 ? "modéré" : "élevé",
       sources,
       generated_at: new Date().toISOString(),
@@ -424,9 +568,20 @@ serve(async (req) => {
       user_id: user.id,
       team_a_id, team_a_name: stA.teamName || `Équipe ${team_a_id}`,
       team_b_id, team_b_name: stB.teamName || `Équipe ${team_b_id}`,
-      league_id, oracle_result, confidence,
+      league_id, match_date: validFixture?.fixture?.date?.slice(0, 10) ?? null, oracle_result, confidence,
       plan_required: "starter", is_locked: !hasPlan("starter"),
     }).select().single();
+
+    if (validFixture) {
+      const { error: forecastError } = await supabase.from("model_forecasts").insert({
+        fixture_id: validFixture.fixture.id,
+        match_date: validFixture.fixture.date.slice(0, 10),
+        league_id, team_a_id, team_b_id,
+        probabilities: { home: smart.p1 / 100, draw: smart.px / 100, away: smart.p2 / 100 },
+        predicted_pick: smart.result, source: "oracle",
+      });
+      if (forecastError) console.warn("[Oracle] Feedback forecast non enregistré:", forecastError.message);
+    }
 
     if (hasPlan("starter")) {
       return json({ ...oracle_result, analysis_id: analysis?.id, locked: false });
