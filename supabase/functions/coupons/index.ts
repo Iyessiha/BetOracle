@@ -5,6 +5,8 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { calibrateOutcomes, poissonOutcomes } from "../_shared/football-model.ts";
+import { refreshYesterdayFeedback } from "../_shared/model-feedback.ts";
 
 const SUPABASE_URL    = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_KEY    = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -50,6 +52,12 @@ serve(async (req) => {
 // ─────────────────────────────────────────────────────────
 async function generateDailyCoupon(supabase: any) {
   const today = new Date().toISOString().split("T")[0];
+  if (!API_SPORTS_KEY) return json({ error: "API Sports indisponible, impossible de calculer des cotes réelles", code: "DATA_SOURCE_UNAVAILABLE" }, 503);
+
+  // Résoudre d'abord les matchs finalisés la veille, puis lire la calibration mise à jour.
+  await refreshYesterdayFeedback(supabase, API_SPORTS_KEY);
+  const { data: calibration } = await supabase.from("model_calibration")
+    .select("sample_size,home_bias,draw_bias,away_bias,updated_at,mean_brier").eq("id", true).maybeSingle();
 
   // Vérifier si un coupon existe déjà aujourd'hui
   const { data: existing } = await supabase
@@ -63,7 +71,7 @@ async function generateDailyCoupon(supabase: any) {
     return json({ message: "Coupon déjà généré aujourd'hui", coupon_id: existing.id });
   }
 
-  // Récupérer les matchs du jour via api-sports.io
+  // Récupérer les matchs à venir du jour via API-Sports.
   const fixtures = await fetchTodayFixtures();
 
   if (!fixtures || fixtures.length === 0) {
@@ -71,7 +79,7 @@ async function generateDailyCoupon(supabase: any) {
   }
 
   // Sélectionner les 4 meilleures sélections
-  const selections = await selectBestPicks(fixtures);
+  const selections = await selectBestPicks(fixtures, calibration);
 
   if (selections.length < 2) {
     return json({ error: "Pas assez de matchs de qualité" }, 422);
@@ -85,7 +93,7 @@ async function generateDailyCoupon(supabase: any) {
     .from("coupons")
     .insert({
       match_date:  today,
-      selections:  JSON.stringify(selections),
+      selections:  JSON.stringify(selections.map(({ model_probabilities: _probabilities, model_outcome: _outcome, ...selection }: any) => selection)),
       total_odds:  Math.round(total_odds * 100) / 100,
       min_plan:    "free",
       status:      "pending",
@@ -98,6 +106,15 @@ async function generateDailyCoupon(supabase: any) {
     return json({ error: "Erreur création coupon" }, 500);
   }
 
+  // Enregistrer des prévisions vérifiables par ID de fixture (les cotes et le score restent privés).
+  const forecasts = selections.map((s: any) => ({
+    fixture_id: s.fixture_id, match_date: s.match_date, league_id: s.league_id,
+    team_a_id: s.team_a_id, team_b_id: s.team_b_id,
+    probabilities: s.model_probabilities, predicted_pick: s.model_outcome, source: "coupon",
+  }));
+  const { error: forecastError } = await supabase.from("model_forecasts").insert(forecasts);
+  if (forecastError) console.warn("[Coupons] Feedback forecast non enregistré:", forecastError.message);
+
   // Publier immédiatement sur Telegram
   await publishToTelegram(supabase, coupon.id);
 
@@ -107,86 +124,118 @@ async function generateDailyCoupon(supabase: any) {
     selections:  selections.length,
     total_odds:  coupon.total_odds,
     match_date:  today,
+    calibration_sample_size: Number(calibration?.sample_size) || 0,
   });
 }
 
 // ─────────────────────────────────────────────────────────
 // 2. RÉCUPÉRER LES MATCHS DU JOUR
 // ─────────────────────────────────────────────────────────
-async function fetchTodayFixtures() {
-  const today = new Date().toISOString().split("T")[0];
+const PRIORITY_LEAGUES = [2, 39, 61, 140, 78, 135, 3];
 
-  // Ligues prioritaires : UCL, PL, Ligue 1, La Liga, Bundesliga, Serie A, Europa
-  const leagues = [2, 39, 61, 140, 78, 135, 3];
-
-  const results = await Promise.all(leagues.map(async (league) => {
-    try {
-      const r = await fetch(
-        `https://v3.football.api-sports.io/fixtures?date=${today}&league=${league}&season=2024`,
-        { headers: { "x-apisports-key": API_SPORTS_KEY } }
-      );
-      const data = await r.json();
-      return data.response ?? [];
-    } catch { return []; }
-  }));
-
-  return results.flat();
+function footballSeason(date = new Date()) {
+  return date.getUTCMonth() >= 6 ? date.getUTCFullYear() : date.getUTCFullYear() - 1;
 }
 
-// ─────────────────────────────────────────────────────────
-// 3. SÉLECTIONNER LES MEILLEURES COTES
-// ─────────────────────────────────────────────────────────
-async function selectBestPicks(fixtures: any[]) {
-  const selections = [];
-
-  for (const fixture of fixtures.slice(0, 12)) {
-    if (selections.length >= 4) break;
-
-    const homeGoalsAvg = fixture.teams?.home?.statistics?.goals?.for?.average?.total ?? 1.5;
-    const awayGoalsAvg = fixture.teams?.away?.statistics?.goals?.for?.average?.total ?? 1.2;
-
-    const homeId   = fixture.teams?.home?.id;
-    const awayId   = fixture.teams?.away?.id;
-    const leagueId = fixture.league?.id;
-
-    // Choisir le type de pari selon les stats
-    let pick, odds, confidence;
-
-    const totalXG = parseFloat(homeGoalsAvg) + parseFloat(awayGoalsAvg);
-
-    if (totalXG > 3.0) {
-      pick       = "Over 2.5 buts";
-      odds       = 1.65 + Math.random() * 0.4;
-      confidence = 68 + Math.random() * 15;
-    } else if (totalXG > 2.5) {
-      pick       = "BTTS Oui";
-      odds       = 1.70 + Math.random() * 0.3;
-      confidence = 65 + Math.random() * 12;
-    } else {
-      pick       = "1 Victoire domicile";
-      odds       = 1.80 + Math.random() * 0.5;
-      confidence = 62 + Math.random() * 18;
-    }
-
-    // Filtre qualité : cotes entre 1.40 et 2.80, confiance > 60%
-    if (odds < 1.40 || odds > 2.80 || confidence < 60) continue;
-
-    selections.push({
-      fixture_id:  fixture.fixture?.id,
-      team_a:      fixture.teams?.home?.name ?? "Domicile",
-      team_b:      fixture.teams?.away?.name ?? "Extérieur",
-      team_a_logo: `https://media.api-sports.io/football/teams/${homeId}.png`,
-      team_b_logo: `https://media.api-sports.io/football/teams/${awayId}.png`,
-      league:      fixture.league?.name ?? "Championnat",
-      league_logo: `https://media.api-sports.io/football/leagues/${leagueId}.png`,
-      match_time:  fixture.fixture?.date?.slice(11, 16) ?? "21:00",
-      pick,
-      odds:        Math.round(odds * 100) / 100,
-      confidence:  Math.round(confidence),
+async function apiSports(endpoint: string) {
+  try {
+    const response = await fetch(`https://v3.football.api-sports.io/${endpoint}`, {
+      headers: { "x-apisports-key": API_SPORTS_KEY },
     });
-  }
+    if (!response.ok) return null;
+    const payload = await response.json();
+    return payload.response ?? null;
+  } catch { return null; }
+}
 
-  return selections;
+async function fetchFixturesForDate(date: string) {
+  const season = footballSeason(new Date(`${date}T12:00:00Z`));
+  const results = await Promise.all(PRIORITY_LEAGUES.map(league =>
+    apiSports(`fixtures?date=${date}&league=${league}&season=${season}`)
+  ));
+  return results.flatMap(result => Array.isArray(result) ? result : []);
+}
+
+async function fetchTodayFixtures() {
+  const today = new Date().toISOString().slice(0, 10);
+  const fixtures = await fetchFixturesForDate(today);
+  return fixtures.filter((f: any) => ["NS", "TBD"].includes(f.fixture?.status?.short));
+}
+
+async function selectBestPicks(fixtures: any[], calibration: any) {
+  // Limite le nombre de requêtes API tout en évaluant plusieurs matchs du jour.
+  const candidates = fixtures.slice(0, 6);
+  const evaluated = await Promise.all(candidates.map(async (fixture: any) => {
+    const homeId = fixture.teams?.home?.id, awayId = fixture.teams?.away?.id;
+    const leagueId = fixture.league?.id, season = footballSeason(new Date(fixture.fixture?.date || Date.now()));
+    if (!homeId || !awayId || !leagueId || !fixture.fixture?.id) return null;
+    try {
+      const [home, away, oddsData] = await Promise.all([
+        apiSports(`teams/statistics?team=${homeId}&league=${leagueId}&season=${season}`),
+        apiSports(`teams/statistics?team=${awayId}&league=${leagueId}&season=${season}`),
+        apiSports(`odds?fixture=${fixture.fixture.id}&bet=1`),
+      ]);
+      const hN = Number(home?.fixtures?.played?.total || 0);
+      const aN = Number(away?.fixtures?.played?.total || 0);
+      if (hN < 3 || aN < 3) return null;
+      const hGF = Number(home?.goals?.for?.total?.total || 0) / hN;
+      const hGA = Number(home?.goals?.against?.total?.total || 0) / hN;
+      const aGF = Number(away?.goals?.for?.total?.total || 0) / aN;
+      const aGA = Number(away?.goals?.against?.total?.total || 0) / aN;
+      if (![hGF, hGA, aGF, aGA].every(Number.isFinite) || hGF + hGA + aGF + aGA <= 0) return null;
+
+      // Les statistiques de saison intègrent les scores finaux déjà enregistrés, y compris ceux d'hier.
+      const xgHome = Math.max(.15, Math.min(4.5, (hGF + aGA) / 2 * 1.08));
+      const xgAway = Math.max(.15, Math.min(4.5, (aGF + hGA) / 2 * .92));
+      const base = poissonOutcomes(xgHome, xgAway);
+      const calibrated = calibrateOutcomes(base, calibration);
+
+      const bookmaker = oddsData?.[0]?.bookmakers?.[0];
+      const market = bookmaker?.bets?.find((bet: any) => bet.id === 1 || /match winner/i.test(bet.name || ""));
+      const values = market?.values || [];
+      const odds = Object.fromEntries(values.map((v: any) => [v.value, Number(v.odd)]));
+      const marketImplied = {
+        Home: Number.isFinite(odds.Home) && odds.Home > 1 ? 1 / odds.Home : 0,
+        Draw: Number.isFinite(odds.Draw) && odds.Draw > 1 ? 1 / odds.Draw : 0,
+        Away: Number.isFinite(odds.Away) && odds.Away > 1 ? 1 / odds.Away : 0,
+      };
+      const margin = marketImplied.Home + marketImplied.Draw + marketImplied.Away;
+      if (!margin) return null;
+      const model = calibrated.probabilities;
+      const options = [
+        { label: "Home", outcome: "1", probability: model.home, market: marketImplied.Home / margin, odds: odds.Home },
+        { label: "Draw", outcome: "X", probability: model.draw, market: marketImplied.Draw / margin, odds: odds.Draw },
+        { label: "Away", outcome: "2", probability: model.away, market: marketImplied.Away / margin, odds: odds.Away },
+      ].filter(pick => pick.probability > 0 && Number.isFinite(pick.odds) && pick.odds >= 1.3 && pick.odds <= 3.5)
+        .map(pick => ({ ...pick, edge: pick.probability - pick.market }))
+        .sort((a, b) => b.edge - a.edge);
+      const best = options[0];
+      if (!best || best.edge < .02) return null;
+
+      const sample = Math.min(hN, aN);
+      const confidence = Math.min(82, Math.round(45 + Math.min(sample, 10) * 2 + Math.min(best.edge * 100, 8) + (calibrated.info.applied ? 4 : 0)));
+      return {
+        fixture_id: fixture.fixture.id,
+        match_date: fixture.fixture.date.slice(0, 10),
+        league_id: leagueId, team_a_id: homeId, team_b_id: awayId,
+        team_a: fixture.teams.home.name, team_b: fixture.teams.away.name,
+        team_a_logo: fixture.teams.home.logo, team_b_logo: fixture.teams.away.logo,
+        league: fixture.league.name, league_logo: fixture.league.logo,
+        match_time: fixture.fixture.date.slice(11, 16),
+        pick: best.label === "Home" ? "Victoire domicile" : best.label === "Away" ? "Victoire extérieur" : "Match nul",
+        odds: Math.round(best.odds * 100) / 100,
+        confidence,
+        reason: `Écart modèle/marché +${(best.edge * 100).toFixed(1)} pts · ${sample} matchs/équipe`,
+        model_probabilities: model,
+        model_outcome: best.outcome,
+      };
+    } catch (error) {
+      console.warn("[Coupons] Évaluation indisponible pour la fixture", fixture.fixture?.id, error);
+      return null;
+    }
+  }));
+  const eligible = evaluated.filter((selection): selection is NonNullable<typeof selection> => selection !== null);
+  return eligible.sort((a: any, b: any) => b.confidence - a.confidence).slice(0, 4);
 }
 
 // ─────────────────────────────────────────────────────────
@@ -220,7 +269,7 @@ async function publishToTelegram(supabase: any, coupon_id: string) {
     msg += `⚽ *${escMd(s.team_a)} vs ${escMd(s.team_b)}*\n`;
     msg += `🏆 ${escMd(s.league)} · ${s.match_time}\n`;
     msg += `✅ Sélection : *${escMd(s.pick)}*\n`;
-    msg += `💰 Cote : *${s.odds}* · Confiance : ${s.confidence}%\n\n`;
+    msg += `💰 Cote : *${s.odds}* · Indice de robustesse : ${s.confidence}%\n\n`;
   }
 
   msg += `━━━━━━━━━━━━━━━━━━━━━━\n`;

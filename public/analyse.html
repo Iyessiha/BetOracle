@@ -860,6 +860,7 @@ a{text-decoration:none;color:inherit}
   gtag('js', new Date());
   gtag('config', 'AW-536531182');
 </script>
+<script src="/tracking.js" defer></script>
 </head>
 <body data-page="analyse">
 <!-- LOADING -->
@@ -1087,25 +1088,29 @@ a{text-decoration:none;color:inherit}
         <span class="gate-tag">Niveau de risque</span>
         <span class="gate-tag">Value bet détecté</span>
       </div>
-      <div class="gate-conf">
-        <i class="ti ti-brain"></i>
-        Confiance Oracle : <strong>87%</strong>
-      </div>
+      <p class="gate-conf" role="note">Les probabilités sont des estimations statistiques, jamais une garantie de résultat.</p>
 
       <!-- Mini plans -->
       <div class="gate-plans">
         <div class="gp-item popular" onclick="choosePlan('pro')">
           <div class="gp-popular-tag">⭐ Le plus populaire</div>
           <div class="gp-name" style="color:var(--gold)">Pro</div>
-          <div class="gp-price">1 500</div>
+          <div class="gp-price">1 000</div>
           <div class="gp-period">FCFA / semaine</div>
           <div class="gp-features">Value Bet · Kelly · H2H<br>Alertes live · Comparateur</div>
         </div>
         <div class="gp-item" onclick="choosePlan('starter')">
           <div class="gp-name" style="color:#14b8a6">Starter</div>
-          <div class="gp-price" style="color:#14b8a6">750</div>
+          <div class="gp-price" style="color:#14b8a6">500</div>
           <div class="gp-period">FCFA / semaine</div>
           <div class="gp-features">Coupon complet<br>Stats 1X2 · ROI Tracker</div>
+        </div>
+        <div class="gp-item" onclick="choosePlan('elite')" style="border-color:var(--gold)">
+          <div class="gp-popular-tag" style="background:var(--gold)">👑 Premium</div>
+          <div class="gp-name" style="color:var(--gold)">Elite</div>
+          <div class="gp-price" style="color:var(--gold)">2 000</div>
+          <div class="gp-period">FCFA / semaine</div>
+          <div class="gp-features">Coaching · Stats joueurs<br>90 crédits · Support prioritaire</div>
         </div>
       </div>
 
@@ -1401,7 +1406,7 @@ async function runOracle(teamA, teamB, leagueLabel) {
     res = await fetch(`${S}/functions/v1/oracle`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'apikey': AK, 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify({ team_a_name: teamA, team_b_name: teamB }),
+      body: JSON.stringify({ team_a_name: teamA, team_b_name: teamB, league_name: leagueLabel || '' }),
       signal: ctrl.signal
     })
     clearTimeout(tid)

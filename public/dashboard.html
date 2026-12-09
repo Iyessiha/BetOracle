@@ -30,7 +30,7 @@
   --ink:   #060906; --ink2: #0a0f0a; --ink3: #0e130e;
   --surf1: #121912; --surf2: #181f18; --surf3: #1e271e;
   --line1: #1e2c1e; --line2: #263626; --line3: #30463a;
-  --hi:    #e6f0e6; --mid:   #8aaa8a; --lo:  #4a6a4a;
+  --hi:    #e6f0e6; --mid:   #a0b8a0; --lo:  #789078;
   --ff: 'Barlow', sans-serif;
   --fd: 'Bebas Neue', sans-serif;
   --st: env(safe-area-inset-top, 0px);
@@ -44,6 +44,10 @@ html { -webkit-text-size-adjust: 100%; }
 body { background: var(--ink); color: var(--hi); font-family: var(--ff); min-height: 100dvh; overflow-x: hidden; }
 a { text-decoration: none; color: inherit; }
 button { cursor: pointer; font-family: var(--ff); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
 
 /* ── LAYOUT PC : sidebar + main ── */
 .app {
@@ -270,7 +274,11 @@ button { cursor: pointer; font-family: var(--ff); }
 .stat-card.c-gold  .sc-num  { color: var(--gold); }
 .stat-card.c-teal  .sc-num  { color: var(--teal); }
 .stat-card.c-purple .sc-num { color: var(--purple); }
-.sc-label { font-size: 11px; color: var(--lo); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.sc-label { font-size: 11px; color: var(--lo); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; line-height:1.35; }
+.sc-state { font-family:var(--fd); font-size:24px; letter-spacing:.03em; }
+.sc-inline-action { display:inline-flex; margin-top:6px; color:var(--gold); font-size:10px; font-weight:800; }
+.sc-inline-action[hidden] { display:none; }
+.stat-card a:focus-visible { outline:3px solid var(--gold); outline-offset:2px; border-radius:4px; }
 
 /* Two column grid */
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
@@ -303,8 +311,26 @@ button { cursor: pointer; font-family: var(--ff); }
 .card-chip.gold { background: rgba(245,200,66,.08); color: var(--gold); border-color: rgba(245,200,66,.2); }
 .card-body { padding: 16px 18px; }
 
+/* Clear network/data recovery state instead of leaving permanent skeletons. */
+.dashboard-alert{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;padding:13px 16px;border-radius:12px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.28);color:#fecaca;font-size:13px}
+.dashboard-alert[hidden]{display:none}
+.dashboard-alert div{display:grid;gap:3px}.dashboard-alert span{color:var(--mid);font-size:12px}
+.dashboard-alert button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 13px;border:1px solid rgba(248,113,113,.35);border-radius:9px;background:rgba(248,113,113,.12);color:#fecaca;font-weight:800;white-space:nowrap}
+@media(max-width:768px){.dashboard-alert{align-items:stretch;flex-direction:column}.dashboard-alert button{width:100%}}
+
+/* Admin preview mode: persistent, explicit way back to the console. */
+.admin-preview-banner{align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding:12px 16px;border-radius:12px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.35);color:#c4b5fd;font-size:13px;font-weight:700}
+.admin-preview-copy{display:flex;align-items:center;gap:9px;min-width:0}
+.admin-preview-copy i{font-size:17px;flex-shrink:0}
+.admin-preview-return{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 13px;border-radius:8px;background:rgba(139,92,246,.15);border:1px solid rgba(167,139,250,.35);color:#ddd6fe;font-size:12px;text-decoration:none;white-space:nowrap}
+.admin-preview-return:hover{background:rgba(139,92,246,.25)}
+.action-link:first-child{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.07);color:var(--hi)}
+.action-link:focus-visible,.admin-preview-return:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(min-width:769px) and (max-width:1050px){.actions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:768px){.admin-preview-banner{align-items:flex-start;padding:11px 12px}.admin-preview-return{width:100%}}
+
 /* Quick actions */
-.actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 18px; }
+.actions-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 14px 18px; }
 .action-link {
   display: flex; align-items: center; gap: 10px;
   padding: 12px 14px; border-radius: 11px;
@@ -524,18 +550,19 @@ button { cursor: pointer; font-family: var(--ff); }
 .oracle-empty {
   flex: 0 0 auto; width: 100%; text-align: center; padding: 24px 16px; color: var(--mid); font-size: 13px;
 }
-.oracle-empty a {
+.oracle-empty a, .oracle-empty .state-retry {
   display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
   padding: 9px 18px; border-radius: 9px; background: var(--purple); color: #fff;
   font-size: 12px; font-weight: 800;
 }
+.oracle-empty .state-retry{border:0;cursor:pointer;background:var(--surf3);color:var(--hi);padding:9px 14px;border-radius:9px}
 
 /* ════════════════════════════════
    MOBILE — < 768px
 ════════════════════════════════ */
 /* ── Éléments mobiles : cachés par défaut, réactivés dans @media mobile ── */
 .m-topbar  { display: none; }
-.m-bnav    { display: none !important; }
+.m-bnav    { display: none; }
 .drawer-bg { display: none; }
 .drawer    { display: none; }
 
@@ -548,7 +575,7 @@ button { cursor: pointer; font-family: var(--ff); }
   .app { display: block; }
   .main-wrap { display: block; }
 
-  /* body padding-bottom supprimé (bottom nav retirée) */
+  /* Reserve space for the fixed primary navigation. */
 
   /* ── MOBILE TOPBAR ── */
   .m-topbar {
@@ -579,7 +606,7 @@ button { cursor: pointer; font-family: var(--ff); }
     color: var(--green); letter-spacing: .03em;
   }
   .m-menu-btn {
-    width: 34px; height: 34px; border-radius: 8px;
+    width: 44px; height: 44px; border-radius: 10px;
     background: var(--surf1); border: 1px solid var(--line2);
     display: flex; align-items: center; justify-content: center;
     color: var(--mid); font-size: 18px;
@@ -587,7 +614,7 @@ button { cursor: pointer; font-family: var(--ff); }
 
   /* ── BOTTOM NAV ── */
   .m-bnav {
-    display: flex;
+    display: flex !important;
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
     height: calc(var(--bnav-h) + var(--sb));
     padding-bottom: var(--sb);
@@ -614,7 +641,7 @@ button { cursor: pointer; font-family: var(--ff); }
   .bn-cta i { color: #000; }
 
   /* ── CONTENT MOBILE ── */
-  .content { padding: 14px 14px 20px; }
+  .content { padding: 14px 14px calc(var(--bnav-h) + var(--sb) + 28px); }
   .pband { padding: 12px 14px; gap: 12px; margin-bottom: 14px; }
   .pband-av-wrap { width: 48px; height: 48px; border-radius: 13px; }
   .pband-name { font-size: 17px; }
@@ -644,7 +671,7 @@ button { cursor: pointer; font-family: var(--ff); }
 
   /* ── DRAWER ── */
   .drawer-bg {
-    display: none; position: fixed; inset: 0;
+    display: none; position: fixed; inset: 0; width:100%; height:100%; padding:0; border:0; appearance:none;
     background: rgba(0,0,0,.72); z-index: 200;
     backdrop-filter: blur(4px);
   }
@@ -665,7 +692,7 @@ button { cursor: pointer; font-family: var(--ff); }
     border-bottom: 1px solid var(--line1);
   }
   .dr-close {
-    width: 32px; height: 32px; border-radius: 8px;
+    width: 44px; height: 44px; border-radius: 10px;
     background: var(--surf1); border: none; color: var(--lo); font-size: 17px;
     display: flex; align-items: center; justify-content: center;
   }
@@ -1069,6 +1096,7 @@ button { cursor: pointer; font-family: var(--ff); }
   gtag('js', new Date());
   gtag('config', 'AW-536531182');
 </script>
+<script src="/tracking.js" defer></script>
 </head>
 <body data-page="dashboard">
 <!-- BUILD-20260616-0121 mobile-nav-active -->
@@ -1081,13 +1109,13 @@ button { cursor: pointer; font-family: var(--ff); }
   </a>
   <div class="m-right">
     <div class="m-plan-chip" id="m-plan">⚡ Pro</div>
-    <button class="m-menu-btn" onclick="openDr()"><i class="ti ti-menu-2"></i></button>
+    <button class="m-menu-btn" id="menu-open" type="button" aria-label="Ouvrir le menu" aria-controls="dr" aria-expanded="false" onclick="openDr()"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
   </div>
 </div>
 
 <!-- ════════ DRAWER MOBILE ════════ -->
-<div class="drawer-bg" id="dbg" onclick="closeDr()"></div>
-<div class="drawer" id="dr">
+<button class="drawer-bg" id="dbg" type="button" aria-label="Fermer le menu" tabindex="-1" onclick="closeDr()"></button>
+<div class="drawer" id="dr" role="dialog" aria-modal="true" aria-label="Menu de navigation" aria-hidden="true" inert>
   <div class="dr-head">
     <div class="m-brand">
       <div class="m-orb" style="width:30px;height:30px;min-width:30px;overflow:hidden;border-radius:8px;flex-shrink:0"><img src="/icons/icon-192.png" style="width:28px;height:28px;object-fit:cover;display:block;border-radius:7px" alt="Betoracl"></div>
@@ -1096,7 +1124,7 @@ button { cursor: pointer; font-family: var(--ff); }
         <div style="font-size:9px;color:var(--lo);font-weight:700;letter-spacing:.06em;margin-top:1px">Paris sportifs intelligents</div>
       </div>
     </div>
-    <button class="dr-close" onclick="closeDr()"><i class="ti ti-x"></i></button>
+    <button class="dr-close" id="dr-close" type="button" aria-label="Fermer le menu" onclick="closeDr()"><i class="ti ti-x" aria-hidden="true"></i></button>
   </div>
 
   <div class="dr-user">
@@ -1195,7 +1223,7 @@ button { cursor: pointer; font-family: var(--ff); }
       <div class="sb-section">Découvrir</div>
       <a href="/outils" class="sb-link"><i class="ti ti-tools"></i> Outils d'analyse</a>
       <a href="/bookmakers"  class="sb-link"><i class="ti ti-building-bank"></i> Bookmakers</a>
-      <a href="/checkout"          class="sb-link"><i class="ti ti-crown"></i> Plans & tarifs <span class="sb-badge g">Dès 750F</span></a>
+      <a href="/checkout"          class="sb-link"><i class="ti ti-crown"></i> Plans & tarifs <span class="sb-badge g">Dès 500F</span></a>
 
       <div class="sb-div"></div>
       <a href="/" class="sb-link"><i class="ti ti-home"></i> Retour accueil</a>
@@ -1229,9 +1257,18 @@ button { cursor: pointer; font-family: var(--ff); }
     <div class="content">
 
       <!-- Bannière d'impersonation admin -->
-      <div id="impersonate-banner" style="display:none;margin-bottom:16px;padding:11px 16px;border-radius:10px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#f87171;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px">
-        <i class="ti ti-eye" style="font-size:16px"></i>
-        <span id="impersonate-banner-text">Vue admin — connecté en tant qu'un autre utilisateur</span>
+      <div id="impersonate-banner" class="admin-preview-banner" role="status" aria-live="polite" style="display:none">
+        <div class="admin-preview-copy">
+          <i class="ti ti-eye" aria-hidden="true"></i>
+          <span id="impersonate-banner-text">Mode utilisateur — aperçu réservé à l’administration</span>
+        </div>
+        <a id="admin-preview-return" href="/admin.html" class="admin-preview-return" style="display:none">
+          <i class="ti ti-arrow-left" aria-hidden="true"></i> Revenir à l’administration
+        </a>
+      </div>
+      <div id="dashboard-alert" class="dashboard-alert" role="alert" aria-live="assertive" hidden>
+        <div><strong>Impossible d’actualiser ton espace.</strong><span id="dashboard-alert-text">Vérifie ta connexion puis réessaie.</span></div>
+        <button type="button" onclick="location.reload()"><i class="ti ti-refresh" aria-hidden="true"></i> Réessayer</button>
       </div>
 
       <!-- ═══ BANDE PROFIL ═══ -->
@@ -1250,7 +1287,7 @@ button { cursor: pointer; font-family: var(--ff); }
         <div class="pband-right">
           <div>
             <div class="pband-days" id="pb-days">—</div>
-            <div class="pband-days-lbl">jours restants</div>
+            <div class="pband-days-lbl" id="pb-days-lbl">jours restants</div>
           </div>
           <div class="pband-btns">
             <a href="/compte" class="pband-btn-compte"><i class="ti ti-user-circle"></i> Mon compte</a>
@@ -1259,18 +1296,68 @@ button { cursor: pointer; font-family: var(--ff); }
         </div>
       </div>
 
+      <!-- Actions rapides : placer les tâches principales avant les indicateurs -->
+          <!-- Actions rapides -->
+          <div class="card fu fu2" id="quick-actions-card" style="margin-bottom:22px">
+            <div class="card-hd">
+              <div class="card-title"><i class="ti ti-bolt" style="color:var(--green)"></i> Actions rapides</div>
+            </div>
+            <div class="actions-grid">
+              <a href="/analyse" class="action-link">
+                <div class="al-icon"><i class="ti ti-brain"></i></div>
+                <div class="al-text"><div class="al-title">Analyser un match</div><div class="al-sub">Oracle IA</div></div>
+              </a>
+              <a href="/coupons" class="action-link gold-act">
+                <div class="al-icon"><i class="ti ti-ticket"></i></div>
+                <div class="al-text"><div class="al-title">Coupons du jour</div><div class="al-sub">3 niveaux de risque</div></div>
+              </a>
+              <a href="/parrainage" class="action-link">
+                <div class="al-icon"><i class="ti ti-gift"></i></div>
+                <div class="al-text"><div class="al-title">Parrainer</div><div class="al-sub">7 jours / filleul</div></div>
+              </a>
+              <a href="/checkout" class="action-link" id="action-checkout">
+                <div class="al-icon"><i class="ti ti-crown"></i></div>
+                <div class="al-text"><div class="al-title">Mes plans</div><div class="al-sub">Gérer</div></div>
+              </a>
+            </div>
+
+            <!-- Carte Telegram Elite (visible uniquement plan Elite) -->
+            <div id="tg-elite-card" style="display:none;padding:0 18px 16px">
+              <div class="tg-card">
+                <div class="tg-card-hd">
+                  <div class="tg-card-ic"><i class="ti ti-brand-telegram"></i></div>
+                  <div>
+                    <div class="tg-card-title">Canal Telegram Elite</div>
+                    <div class="tg-card-sub">Accès exclusif réservé aux membres Elite</div>
+                  </div>
+                </div>
+                <button class="btn-tg" id="btn-tg-access" onclick="getTgAccess()">
+                  <i class="ti ti-brand-telegram"></i> Rejoindre le canal privé
+                </button>
+                <div class="tg-link-box" id="tg-link-box">
+                  <div class="tg-link-url" id="tg-link-url">—</div>
+                  <button class="btn-copy-tg" onclick="copyTgLink()">
+                    <i class="ti ti-copy"></i> Copier et rejoindre
+                  </button>
+                </div>
+                <div class="tg-msg" id="tg-msg"></div>
+              </div>
+            </div>
+          </div>
+
       <!-- Stat cards -->
-      <div class="sec-head fu fu1"><i class="ti ti-pulse" style="color:var(--green)"></i> Résumé du jour</div>
+      <div class="sec-head fu fu1"><i class="ti ti-pulse" style="color:var(--green)"></i> Mon activité</div>
       <div class="stat-row">
         <div class="stat-card c-green fu fu1">
           <span class="sc-emoji">🔮</span>
           <div class="sc-num" id="st-analyses">—</div>
-          <div class="sc-label">Analyses</div>
+          <div class="sc-label">Analyses aujourd'hui</div>
         </div>
         <div class="stat-card c-gold fu fu1">
-          <span class="sc-emoji">🔥</span>
-          <div class="sc-num" id="st-streak">—</div>
-          <div class="sc-label">Jours streak</div>
+          <span class="sc-emoji" aria-hidden="true">✉️</span>
+          <div class="sc-num sc-state" id="st-verified" aria-live="polite">—</div>
+          <div class="sc-label">E-mail confirmé</div>
+          <a class="sc-inline-action" id="email-verify-cta" href="/compte" hidden>Confirmer l’adresse →</a>
         </div>
         <div class="stat-card c-teal fu fu2">
           <span class="sc-emoji">🤝</span>
@@ -1280,7 +1367,7 @@ button { cursor: pointer; font-family: var(--ff); }
         <div class="stat-card c-purple fu fu2">
           <span class="sc-emoji">📅</span>
           <div class="sc-num" id="st-days">—</div>
-          <div class="sc-label">Jours d'abo restants</div>
+          <div class="sc-label" id="st-days-label">Jours d'abonnement</div>
         </div>
       </div>
 
@@ -1331,56 +1418,8 @@ button { cursor: pointer; font-family: var(--ff); }
       <!-- Two columns -->
       <div class="two-col">
 
-        <!-- Col gauche : Actions + Coupon -->
+        <!-- Col gauche : Coupon du jour -->
         <div class="col-1">
-
-          <!-- Actions rapides -->
-          <div class="card fu fu2">
-            <div class="card-hd">
-              <div class="card-title"><i class="ti ti-bolt" style="color:var(--green)"></i> Actions rapides</div>
-            </div>
-            <div class="actions-grid">
-              <a href="/analyse" class="action-link">
-                <div class="al-icon"><i class="ti ti-brain"></i></div>
-                <div class="al-text"><div class="al-title">Analyser un match</div><div class="al-sub">Oracle IA</div></div>
-              </a>
-              <a href="/coupons" class="action-link gold-act">
-                <div class="al-icon"><i class="ti ti-ticket"></i></div>
-                <div class="al-text"><div class="al-title">Coupons du jour</div><div class="al-sub">3 niveaux de risque</div></div>
-              </a>
-              <a href="/parrainage" class="action-link">
-                <div class="al-icon"><i class="ti ti-gift"></i></div>
-                <div class="al-text"><div class="al-title">Parrainer</div><div class="al-sub">7 jours / filleul</div></div>
-              </a>
-              <a href="/checkout" class="action-link" id="action-checkout">
-                <div class="al-icon"><i class="ti ti-crown"></i></div>
-                <div class="al-text"><div class="al-title">Mes plans</div><div class="al-sub">Gérer</div></div>
-              </a>
-            </div>
-
-            <!-- Carte Telegram Elite (visible uniquement plan Elite) -->
-            <div id="tg-elite-card" style="display:none;padding:0 18px 16px">
-              <div class="tg-card">
-                <div class="tg-card-hd">
-                  <div class="tg-card-ic"><i class="ti ti-brand-telegram"></i></div>
-                  <div>
-                    <div class="tg-card-title">Canal Telegram Elite</div>
-                    <div class="tg-card-sub">Accès exclusif réservé aux membres Elite</div>
-                  </div>
-                </div>
-                <button class="btn-tg" id="btn-tg-access" onclick="getTgAccess()">
-                  <i class="ti ti-brand-telegram"></i> Rejoindre le canal privé
-                </button>
-                <div class="tg-link-box" id="tg-link-box">
-                  <div class="tg-link-url" id="tg-link-url">—</div>
-                  <button class="btn-copy-tg" onclick="copyTgLink()">
-                    <i class="ti ti-copy"></i> Copier et rejoindre
-                  </button>
-                </div>
-                <div class="tg-msg" id="tg-msg"></div>
-              </div>
-            </div>
-          </div>
 
           <!-- Coupon du jour -->
           <div class="card fu fu3">
@@ -1444,8 +1483,21 @@ button { cursor: pointer; font-family: var(--ff); }
   </div><!-- /main-wrap -->
 </div><!-- /app -->
 
-<!-- ════════ BOTTOM NAV MOBILE ════════ -->
-<!-- bottom nav supprimée -->
+<!-- Navigation principale persistante sur mobile -->
+<nav class="m-bnav" aria-label="Navigation principale">
+  <a class="bn-item on" href="/dashboard" aria-current="page">
+    <i class="ti ti-layout-dashboard" aria-hidden="true"></i><span>Accueil</span>
+  </a>
+  <a class="bn-item bn-cta" href="/analyse">
+    <i class="ti ti-brain" aria-hidden="true"></i><span>Analyser</span>
+  </a>
+  <a class="bn-item" href="/coupons">
+    <i class="ti ti-ticket" aria-hidden="true"></i><span>Coupons</span>
+  </a>
+  <a class="bn-item" href="/bankroll">
+    <i class="ti ti-chart-line" aria-hidden="true"></i><span>Bankroll</span>
+  </a>
+</nav>
 
 <script>
 const S  = 'https://ovulcqsrzkwlnhnyllij.supabase.co'
@@ -1481,8 +1533,39 @@ let _ref = '', _done = false
 const $ = id => document.getElementById(id)
 
 // ── DRAWER ──
-window.openDr  = () => { $('dbg').classList.add('open'); $('dr').classList.add('open'); document.body.style.overflow='hidden' }
-window.closeDr = () => { $('dbg').classList.remove('open'); $('dr').classList.remove('open'); document.body.style.overflow='' }
+let _drawerReturnFocus = null
+window.openDr = () => {
+  const drawer = $('dr'), trigger = $('menu-open')
+  if (!drawer) return
+  _drawerReturnFocus = document.activeElement
+  drawer.inert = false
+  drawer.setAttribute('aria-hidden', 'false')
+  drawer.classList.add('open')
+  $('dbg')?.classList.add('open')
+  trigger?.setAttribute('aria-expanded', 'true')
+  document.body.style.overflow = 'hidden'
+  requestAnimationFrame(() => $('dr-close')?.focus())
+}
+window.closeDr = () => {
+  const drawer = $('dr')
+  drawer?.classList.remove('open')
+  $('dbg')?.classList.remove('open')
+  if (drawer) { drawer.setAttribute('aria-hidden', 'true'); drawer.inert = true }
+  $('menu-open')?.setAttribute('aria-expanded', 'false')
+  document.body.style.overflow = ''
+  if (_drawerReturnFocus?.isConnected) _drawerReturnFocus.focus()
+}
+document.addEventListener('keydown', e => {
+  const drawer = $('dr')
+  if (!drawer?.classList.contains('open')) return
+  if (e.key === 'Escape') { e.preventDefault(); closeDr(); return }
+  if (e.key !== 'Tab') return
+  const items = [...drawer.querySelectorAll('a[href],button:not([disabled])')].filter(el => el.getClientRects().length > 0)
+  if (!items.length) return
+  const first = items[0], last = items[items.length - 1]
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+})
 
 // ── AUTH : token + refresh ──
 // Retourne {token, user} ou null — UNE SEULE requête pour valider
@@ -1515,7 +1598,8 @@ async function resolvePlan(userId, token) {
   const pr = await fetch(`${S}/rest/v1/profiles?id=eq.${userId}&select=full_name,plan,plan_expires_at,email_verified,ref_code,referral_count,login_count,streak_days,analyses_today,phone,country,created_at,id`, {
     headers:{ apikey:AK, Authorization:`Bearer ${token}` }
   }).catch(()=>null)
-  const profile = pr?.ok ? (await pr.json())?.[0] || {} : {}
+  if (!pr?.ok) throw new Error('PROFILE_LOAD_FAILED')
+  const profile = (await pr.json())?.[0] || {}
 
   let ePlan = (profile.plan_expires_at && new Date(profile.plan_expires_at) > now && ['starter','pro','elite'].includes(profile.plan))
     ? profile.plan : 'free'
@@ -1630,10 +1714,10 @@ async function loadCoupon(token, plan) {
       sels.slice(0, 4).forEach(s => {
         const cote = parseFloat(s.odds) || 1.5
         const match = (s.team_a && s.team_b) ? `${s.team_a} vs ${s.team_b}` : (s.match || 'Match')
-        html += `<div class="coupon-item"><div class="ci-flag">⚽</div><div class="ci-info"><div class="ci-match">${match}</div><div class="ci-league">${s.league||''}</div></div><div class="ci-right"><div class="ci-pick">${s.pick||'1X2'}</div><div class="ci-cote">×${cote.toFixed(2)}</div></div></div>`
+        html += `<div class="coupon-item"><div class="ci-flag">⚽</div><div class="ci-info"><div class="ci-match">${escH(match)}</div><div class="ci-league">${escH(s.league||'')}</div></div><div class="ci-right"><div class="ci-pick">${escH(s.pick||'1X2')}</div><div class="ci-cote">×${cote.toFixed(2)}</div></div></div>`
       })
     } else {
-      html += `<div style="text-align:center;padding:12px;border-radius:10px;background:rgba(245,200,66,.04);border:1px dashed rgba(245,200,66,.2);margin-bottom:8px"><div style="font-size:12px;font-weight:700;color:var(--mid)">${safe.title||'Coupon Sûr'} — ${safe.selections_count||3} sélections</div><div style="font-size:11px;color:var(--lo);margin-top:3px">Confiance ${safe.confidence||75}%</div><a href="/checkout" style="display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:8px 16px;border-radius:8px;background:var(--gold);color:#000;font-size:11px;font-weight:800;text-decoration:none"><i class="ti ti-lock-open"></i> Débloquer — dès 750 F</a></div>`
+      html += `<div style="text-align:center;padding:12px;border-radius:10px;background:rgba(245,200,66,.04);border:1px dashed rgba(245,200,66,.2);margin-bottom:8px"><div style="font-size:12px;font-weight:700;color:var(--mid)">${escH(safe.title||'Coupon Sûr')} — ${Number(safe.selections_count)||3} sélections</div><div style="font-size:11px;color:var(--lo);margin-top:3px">Probabilités estimatives</div><a href="/checkout" style="display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:8px 16px;border-radius:8px;background:var(--gold);color:#000;font-size:11px;font-weight:800;text-decoration:none"><i class="ti ti-lock-open"></i> Débloquer — dès 500 F</a></div>`
     }
 
     html += `<div class="coupon-total"><div><div class="ct-lbl">Cote totale</div><div style="font-size:10px;color:var(--lo);margin-top:1px">${safe.selections_count||sels.length} sélections</div></div><div class="ct-val">×${total.toFixed(2)}</div></div>`
@@ -1641,12 +1725,12 @@ async function loadCoupon(token, plan) {
     $('coupon-body').innerHTML = html
   } catch (e) {
     clearTimeout(timer)
-    $('coupon-body').innerHTML = `<div style="padding:16px;text-align:center;color:var(--lo);font-size:12px"><div style="font-size:24px;margin-bottom:8px">⏳</div>Coupons disponibles prochainement</div>`
+    $('coupon-body').innerHTML = `<div class="oracle-empty" role="status"><div style="font-size:24px;margin-bottom:8px">⚠️</div>Impossible de charger le coupon.<br><button type="button" class="state-retry" onclick="loadCoupon(localStorage.getItem('sb_access_token')||sessionStorage.getItem('bp_token'),localStorage.getItem('bp_plan')||'free')"><i class="ti ti-refresh" aria-hidden="true"></i> Réessayer</button></div>`
   }
 }
 
 // ── MES DERNIÈRES ANALYSES ORACLE ──
-function escH(s) { return String(s == null ? '' : s).replace(/</g, '&lt;').replace(/>/g, '&gt;') }
+function escH(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;') }
 
 function renderOracleChip(row) {
   const r = row.oracle_result || {}
@@ -1690,7 +1774,7 @@ async function loadOracleHistory(token) {
     }
     strip.innerHTML = rows.map(renderOracleChip).join('')
   } catch (e) {
-    strip.innerHTML = `<div class="oracle-empty">Historique momentanément indisponible.</div>`
+    strip.innerHTML = `<div class="oracle-empty" role="status">Historique momentanément indisponible.<br><button type="button" class="state-retry" onclick="loadOracleHistory(localStorage.getItem('sb_access_token')||sessionStorage.getItem('bp_token'))"><i class="ti ti-refresh" aria-hidden="true"></i> Réessayer</button></div>`
   }
 }
 
@@ -1745,12 +1829,19 @@ async function init() {
     applyAccessGates(ePlan)
     showTgCard(ePlan)
 
-    // Bannière d'impersonation (vue admin sur un autre compte)
-    if (new URLSearchParams(location.search).get('impersonated') === '1') {
+    // Mode utilisateur de l’administrateur ou consultation d’un compte client.
+    const viewParams = new URLSearchParams(location.search)
+    const adminSessionAvailable = Boolean(localStorage.getItem('admin_token'))
+    const ownAdminPreview = viewParams.get('admin_preview') === '1' && adminSessionAvailable
+    const userImpersonation = viewParams.get('impersonated') === '1' && adminSessionAvailable
+    if (ownAdminPreview || userImpersonation) {
       const banner = $('impersonate-banner')
       if (banner) {
         banner.style.display = 'flex'
-        $('impersonate-banner-text').textContent = `Vue admin — connecté en tant que ${firstName} (${authUser.email})`
+        $('impersonate-banner-text').textContent = ownAdminPreview
+          ? 'Aperçu de l’espace utilisateur — session administrateur conservée.'
+          : `Vue utilisateur — ${firstName} (${authUser.email})`
+        $('admin-preview-return').style.display = 'inline-flex'
       }
     }
 
@@ -1766,24 +1857,34 @@ async function init() {
         expEl.textContent = `Exp. ${expDate}`; expEl.style.display = 'inline-flex'
       }
     } else {
-      if ($('pb-days')) { $('pb-days').textContent = '0'; $('pb-days').style.color = 'var(--lo)' }
+      if ($('pb-days')) { $('pb-days').textContent = '∞'; $('pb-days').style.color = 'var(--green)' }
+      if ($('pb-days-lbl')) $('pb-days-lbl').textContent = 'sans expiration'
     }
 
-    // Stats
+    // Stats — les libellés indiquent explicitement leur période ou leur état.
     if ($('st-analyses')) $('st-analyses').textContent = profile.analyses_today || 0
-    if ($('st-refs'))     $('st-refs').textContent     = profile.referral_count || 0
+    if ($('st-refs')) $('st-refs').textContent = profile.referral_count || 0
+    if ($('st-verified')) {
+      const verified = profile.email_verified === true || profile.email_verified === 'true'
+      $('st-verified').textContent = verified ? 'Oui' : 'À faire'
+      $('st-verified').style.color = verified ? 'var(--green)' : 'var(--gold)'
+      $('st-verified').setAttribute('aria-label', verified ? 'Adresse e-mail confirmée' : 'Adresse e-mail à confirmer')
+      $('st-verified').title = verified ? 'Adresse e-mail confirmée' : 'Confirme ton adresse e-mail depuis Mon compte'
+      if ($('email-verify-cta')) $('email-verify-cta').hidden = verified
+    }
 
-    // Jours restants
+    // Plan payant : expiration visible; plan gratuit : accès sans date d'expiration.
     if (expiresAt && new Date(expiresAt) > now && ePlan !== 'free') {
       const days = Math.max(0, Math.ceil((new Date(expiresAt) - now) / 86400000))
       if ($('st-days')) $('st-days').textContent = days
+      if ($('st-days-label')) $('st-days-label').textContent = 'Jours avant expiration'
     } else {
-      if ($('st-days')) $('st-days').textContent = '0'
+      if ($('st-days')) $('st-days').textContent = '∞'
+      if ($('st-days-label')) $('st-days-label').textContent = 'Plan gratuit'
     }
 
     // Streak
     const s = profile.streak_days || 0
-    if ($('st-streak')) $('st-streak').textContent = s
     if ($('st-big'))    $('st-big').textContent    = s
     if ($('st-fire'))   $('st-fire').textContent   = s >= 7 ? '🔥🔥' : s >= 3 ? '🔥' : '💤'
     if ($('st-msg'))    $('st-msg').textContent    = s >= 7 ? 'Série légendaire ! Continue !' : s >= 3 ? 'En feu ! Ne lâche pas !' : s >= 1 ? 'Bonne série !' : 'Reviens chaque jour pour ta série'
@@ -1806,6 +1907,15 @@ async function init() {
 
   } catch (e) {
     console.error('Dashboard init error:', e)
+    const alert = $('dashboard-alert')
+    if (alert) {
+      $('dashboard-alert-text').textContent = e?.message === 'PROFILE_LOAD_FAILED'
+        ? 'Tes informations de compte ne répondent pas. Tes droits de plan n’ont pas été remplacés par une estimation.'
+        : 'Les données n’ont pas pu être chargées. Tes informations sont conservées; réessaie dans un instant.'
+      alert.hidden = false
+    }
+    if ($('coupon-body')?.querySelector('.skel')) $('coupon-body').innerHTML = '<div class="oracle-empty">Données du coupon en attente de connexion.</div>'
+    if ($('oracle-strip')?.querySelector('.skel')) $('oracle-strip').innerHTML = '<div class="oracle-empty">Les analyses apparaîtront ici dès que la connexion sera rétablie.</div>'
   }
 }
 
@@ -1883,6 +1993,11 @@ window.copyTgLink = function() {
 
 // ── LOGOUT ──
 window.doLogout = async function() {
+  const viewParams = new URLSearchParams(location.search)
+  if (localStorage.getItem('admin_token') && (viewParams.get('admin_preview') === '1' || viewParams.get('impersonated') === '1')) {
+    window.location.replace('/admin.html')
+    return
+  }
   const _t = localStorage.getItem('sb_access_token') || sessionStorage.getItem('bp_token')
   if (_t) fetch(`${S}/auth/v1/logout`, { method:'POST', headers:{ apikey:AK, Authorization:`Bearer ${_t}` } }).catch(()=>{})
   ;['sb_access_token','sb_refresh_token','sb_user_id','bp_plan','bp_prenom'].forEach(k => localStorage.removeItem(k))

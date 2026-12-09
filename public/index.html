@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Betoracl Pro — Analyse quantitative des paris sportifs</title>
-<meta name="description" content="Coupons générés par IA, Oracle prédictif, outils Value Bet & Kelly. La plateforme quant des parieurs sérieux d'Afrique de l'Ouest.">
+<meta name="description" content="Betoracl Pro (parfois recherché « Betoracle ») — coupons générés par IA, Oracle prédictif, outils Value Bet & Kelly. La plateforme quant des parieurs sérieux d'Afrique de l'Ouest.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,900;1,700&display=swap" rel="stylesheet">
@@ -87,14 +87,14 @@ h1{font-family:var(--display);font-size:clamp(58px,10vw,118px);line-height:.93;l
 .hero-sub{font-size:clamp(15px,2vw,19px);color:var(--muted);font-weight:400;max-width:520px;margin:0 auto 36px;line-height:1.7}
 .hero-sub strong{color:var(--text);font-weight:600}
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:52px}
-.hero-stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin-bottom:48px}
+.hero-stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin-bottom:48px;background:rgba(6,9,6,.4);backdrop-filter:blur(8px);border-radius:18px;padding:20px 28px;border:1px solid rgba(255,255,255,.06)}
 .stat-c{text-align:center}
 .stat-v{font-family:var(--display);font-size:clamp(36px,5vw,54px);line-height:1;color:var(--green)}
 .stat-v span{color:var(--gold)}
 .stat-l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
 
 /* ── SCORE CARDS ── */
-.score-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:0}
+.score-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
 .sc{background:var(--s1);border:1px solid var(--b1);border-radius:14px;padding:16px 18px;min-width:190px;position:relative;overflow:hidden;animation:floatY 4s ease-in-out infinite}
 .sc:nth-child(2){animation-delay:.8s}.sc:nth-child(3){animation-delay:1.6s}
 @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
@@ -110,7 +110,7 @@ h1{font-family:var(--display);font-size:clamp(58px,10vw,118px);line-height:.93;l
 @keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
 /* ── TICKER ── */
-.ticker-wrap{background:var(--s1);border-top:1px solid var(--b1);overflow:hidden;height:40px;display:flex;align-items:center;margin-top:48px;width:100vw;margin-left:calc(-50vw + 50%)}
+.ticker-wrap{background:var(--s1);border-top:1px solid var(--b1);overflow:hidden;height:40px;display:flex;align-items:center;margin-top:8px;width:100vw;margin-left:calc(-50vw + 50%);position:relative;z-index:3}
 .ticker{display:flex;animation:tick 36s linear infinite;white-space:nowrap}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .ti{display:inline-flex;align-items:center;gap:8px;padding:0 24px;font-size:12px;font-weight:500;color:var(--muted);border-right:1px solid var(--b1)}
@@ -249,40 +249,6 @@ h2{font-family:var(--display);font-size:clamp(36px,5vw,62px);letter-spacing:.03e
 @media(max-width:900px){.plans-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.plans-grid{grid-template-columns:1fr}}
 
-/* ── VIP BANNER (à part, plus premium qu'une 5e colonne serrée) ── */
-.vip-banner{margin-top:14px;background:linear-gradient(120deg,rgba(139,92,246,.12) 0%,var(--s1) 65%);border:1px solid var(--violet);border-radius:18px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;text-align:left}
-.vip-b-tag{display:inline-block;background:var(--violet);color:#fff;font-size:10px;font-weight:800;font-family:var(--display);letter-spacing:.1em;padding:3px 12px;border-radius:20px;margin-bottom:10px}
-.vip-b-title{font-family:var(--display);font-size:23px;letter-spacing:.03em;margin-bottom:10px;color:var(--white)}
-.vip-b-feats{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:var(--muted)}
-.vip-b-feats span{display:flex;align-items:center;gap:6px;white-space:nowrap}
-.vip-b-feats i{color:var(--violet);font-size:13px}
-.vip-b-right{text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
-.vip-b-price{font-family:var(--display);color:var(--violet);line-height:1}
-.vip-b-price b{font-size:34px}
-.vip-b-per{font-size:12px;color:var(--muted);font-family:var(--body);margin-left:6px}
-@media(max-width:700px){.vip-banner{flex-direction:column;text-align:center;padding:26px 22px}.vip-b-feats{justify-content:center}.vip-b-right{align-items:center;width:100%}}
-
-/* ── TESTI CAROUSEL ── */
-#testi{padding:100px 0}
-.testi-carousel{overflow:hidden;margin-top:52px;position:relative}
-.testi-track{display:flex;gap:18px;transition:transform .5s cubic-bezier(.22,1,.36,1)}
-.testi-track .testi{flex:0 0 calc(33.333% - 12px);min-width:0}
-@media(max-width:900px){.testi-track .testi{flex:0 0 calc(50% - 9px)}}
-@media(max-width:640px){.testi-track .testi{flex:0 0 100%}}
-.testi{background:var(--s1);border:1px solid var(--b1);border-radius:15px;padding:26px;transition:border-color .2s,transform .2s}
-.testi:hover{border-color:var(--green);transform:translateY(-3px)}
-.stars{color:var(--gold);font-size:14px;letter-spacing:3px;margin-bottom:12px}
-.quote{font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:18px;font-style:italic}
-.testi-foot{display:flex;align-items:center;gap:10px}
-.av{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:17px;flex-shrink:0}
-.t-name{font-weight:700;font-size:13px}.t-city{font-size:11px;color:var(--muted)}
-.t-gain{margin-left:auto;font-family:var(--display);font-size:17px;color:var(--green)}
-.testi-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:28px}
-.testi-arrow{width:38px;height:38px;border-radius:50%;background:var(--s1);border:1px solid var(--b2);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0}
-.testi-arrow:hover{border-color:var(--green);color:var(--green)}
-.testi-dots{display:flex;gap:7px;align-items:center}
-.testi-dot{width:7px;height:7px;border-radius:50%;background:var(--b2);cursor:pointer;transition:all .2s;border:none;padding:0}
-.testi-dot.on{background:var(--green);width:20px;border-radius:4px}
 
 /* ── BOOKMAKERS ── */
 #bk{padding:70px 0;background:var(--bg2);border-top:1px solid var(--b1)}
@@ -362,6 +328,27 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Betoracl Pro",
+  "alternateName": ["Betoracle", "Betoracle Pro", "BetOracl"],
+  "url": "https://betoracl.com",
+  "logo": "https://betoracl.com/icons/icon-192.png",
+  "description": "Plateforme d'analyse quantitative des paris sportifs par IA pour l'Afrique de l'Ouest francophone."
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Betoracl Pro",
+  "alternateName": "Betoracle",
+  "url": "https://betoracl.com"
+}
+</script>
+<script src="/tracking.js" defer></script>
 </head>
 <body>
 
@@ -388,11 +375,11 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
     <a href="#tools">Outils</a>
     <a href="#coupon">Coupon</a>
     <a href="#plans">Tarifs</a>
-    <a href="#testi">Avis</a>
+    <a href="#responsible-use">Jeu responsable</a>
   </div>
   <div class="nav-ctas">
     <a href="/login" class="btn btn-outline">Connexion</a>
-    <a href="/signup" class="btn btn-green">Commencer gratuit</a>
+    <a href="/signup?plan=free" class="btn btn-green">Commencer gratuit</a>
     <button class="hbg" id="hbg" onclick="toggleMob()" aria-label="Menu">
       <span></span><span></span><span></span>
     </button>
@@ -406,10 +393,10 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
   <a href="#tools"    class="mob-link" onclick="toggleMob()">Outils</a>
   <a href="#coupon"   class="mob-link" onclick="toggleMob()">Coupon</a>
   <a href="#plans"    class="mob-link" onclick="toggleMob()">Tarifs</a>
-  <a href="#testi"    class="mob-link" onclick="toggleMob()">Avis</a>
+  <a href="#responsible-use" class="mob-link" onclick="toggleMob()">Jeu responsable</a>
   <div class="mob-sep"></div>
   <a href="/login"  class="mob-link" style="font-size:28px;color:var(--green)">Connexion</a>
-  <a href="/signup" class="mob-link" style="font-size:28px;color:var(--gold)">Commencer gratuit →</a>
+  <a href="/signup?plan=free" class="mob-link" style="font-size:28px;color:var(--gold)">Commencer gratuit →</a>
 </div>
 
 <!-- HERO -->
@@ -424,31 +411,20 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
   <h1 class="hero-anim" style="animation-delay:.1s"><span class="l1">PARIS</span><br><span class="l2">SPORT</span><br><span class="l3">INTELLIGENTS</span></h1>
   <p class="hero-sub hero-anim" style="animation-delay:.2s">Coupons générés par IA chaque matin. <strong>Oracle prédictif.</strong> Value Bet. Kelly Calculator. Tout pour parier avec méthode.</p>
   <div class="hero-actions hero-anim" style="animation-delay:.3s">
-    <a href="/signup" class="btn btn-green btn-lg"><svg class="icn" style="width:16px;height:16px"><use href="#ic-rocket"/></svg> Commencer gratuitement</a>
+    <a href="/signup?plan=free" class="btn btn-green btn-lg"><svg class="icn" style="width:16px;height:16px"><use href="#ic-rocket"/></svg> Commencer gratuitement</a>
     <a href="#coupon" class="btn btn-outline btn-lg"><svg class="icn" style="width:16px;height:16px"><use href="#ic-ticket"/></svg> Coupon du jour</a>
   </div>
   <div class="hero-stats hero-anim" style="animation-delay:.4s">
-    <div class="stat-c"><div class="stat-v" id="stat-users">—</div><div class="stat-l">Utilisateurs</div></div>
+    <div class="stat-c"><div class="stat-v" id="stat-coupons">—</div><div class="stat-l">Coupons validés</div></div>
     <div class="stat-c"><div class="stat-v">55<span>+</span></div><div class="stat-l">Championnats</div></div>
     <div class="stat-c"><div class="stat-v" id="stat-wr">—<span>%</span></div><div class="stat-l">Win Rate</div></div>
-    <div class="stat-c"><div class="stat-v">750<span>F</span></div><div class="stat-l">Dès / semaine</div></div>
+    <div class="stat-c"><div class="stat-v">500<span>F</span></div><div class="stat-l">Dès / semaine</div></div>
   </div>
-  <!-- Score cards dynamiques -->
+  <!-- Score cards dynamiques — résultats vérifiés (pas les picks du jour) -->
   <div class="score-row reveal" id="scoreCards">
     <div class="sc sc-skel" style="min-width:190px;min-height:90px"></div>
     <div class="sc sc-skel" style="min-width:190px;min-height:90px;animation-delay:.3s"></div>
     <div class="sc sc-skel" style="min-width:190px;min-height:90px;animation-delay:.6s"></div>
-  </div>
-  <!-- Ticker dynamique -->
-  <div class="ticker-wrap">
-    <div class="ticker" id="ticker">
-      <div class="ti"><span>🏆</span><span>Betoracl Pro — Analyse quantitative</span><span class="ti-up">Coupons générés par IA</span></div>
-      <div class="ti"><span>⚡</span><span>Oracle prédictif</span><span class="ti-up">Forme · Cotes Pinnacle · Value Bet</span></div>
-      <div class="ti"><span>📊</span><span>Kelly Calculator</span><span class="ti-up">Mise optimale / bankroll</span></div>
-      <div class="ti"><span>🏆</span><span>Betoracl Pro — Analyse quantitative</span><span class="ti-up">Coupons générés par IA</span></div>
-      <div class="ti"><span>⚡</span><span>Oracle prédictif</span><span class="ti-up">Forme · Cotes Pinnacle · Value Bet</span></div>
-      <div class="ti"><span>📊</span><span>Kelly Calculator</span><span class="ti-up">Mise optimale / bankroll</span></div>
-    </div>
   </div>
 </section>
 
@@ -686,11 +662,11 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
   <div class="wrap">
     <div style="text-align:center">
       <div class="reveal"><div class="sec-eye" style="justify-content:center"><i class="ti ti-crown"></i> Tarifs</div></div>
-      <h2 class="reveal rd1">Commence à 750 FCFA</h2>
-      <p class="sec-sub reveal rd2" style="margin:0 auto 24px">Plans semaine sans engagement. Plans mois pour économiser 15%.</p>
+      <h2 class="reveal rd1">Commence à 500 FCFA</h2>
+      <p class="sec-sub reveal rd2" style="margin:0 auto 24px">Plans semaine sans engagement. Plans mensuels, soit 25% de moins que quatre semaines.</p>
       <div class="billing-wrap reveal rd3">
         <button class="bill-btn on" onclick="setBill('w',this)"><i class="ti ti-calendar-week"></i> Semaine</button>
-        <button class="bill-btn" onclick="setBill('m',this)"><i class="ti ti-calendar-month"></i> Mois <span class="save-tag">-15%</span></button>
+        <button class="bill-btn" onclick="setBill('m',this)"><i class="ti ti-calendar-month"></i> Mois <span class="save-tag">-25%</span></button>
       </div>
     </div>
     <div class="plans-grid reveal rd1">
@@ -713,7 +689,7 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
       <!-- STARTER -->
       <div class="plan">
         <div class="plan-tier" style="color:var(--teal)">Starter</div>
-        <div class="plan-price" style="color:var(--teal)" id="sp">750</div>
+        <div class="plan-price" style="color:var(--teal)" id="sp">500</div>
         <div class="plan-per" id="sper">FCFA / semaine</div>
         <ul class="plan-feats">
           <li class="y"><span class="ck"><i class="ti ti-check" style="font-size:12px"></i></span> Coupons 3 niveaux</li>
@@ -723,14 +699,14 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
           <li><span class="ck"><i class="ti ti-x" style="font-size:12px"></i></span> Value Bet & Kelly</li>
         </ul>
         <a href="/signup?plan=starter" class="btn" style="width:100%;justify-content:center;background:var(--teal);color:#000">Choisir Starter</a>
-        <div class="plan-alt" id="salt">ou 2 500 F/mois</div>
+        <div class="plan-alt" id="salt">ou 1 500 F/mois</div>
       </div>
 
       <!-- PRO -->
       <div class="plan hot">
         <div class="hot-tag">POPULAIRE</div>
         <div class="plan-tier" style="color:var(--gold)">Pro</div>
-        <div class="plan-price" style="color:var(--gold)" id="pp">1 500</div>
+        <div class="plan-price" style="color:var(--gold)" id="pp">1 000</div>
         <div class="plan-per" id="pper">FCFA / semaine</div>
         <ul class="plan-feats">
           <li class="y"><span class="ck"><i class="ti ti-check" style="font-size:12px"></i></span> Tout Starter</li>
@@ -740,13 +716,13 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
           <li class="y"><span class="ck"><i class="ti ti-check" style="font-size:12px"></i></span> Comparateur cotes</li>
         </ul>
         <a href="/signup?plan=pro" class="btn btn-gold" style="width:100%;justify-content:center">Choisir Pro</a>
-        <div class="plan-alt" id="palt">ou 5 000 F/mois</div>
+        <div class="plan-alt" id="palt">ou 3 000 F/mois</div>
       </div>
 
       <!-- ELITE -->
       <div class="plan">
         <div class="plan-tier" style="color:var(--violet)">Elite</div>
-        <div class="plan-price" style="color:var(--violet)" id="ep">3 000</div>
+        <div class="plan-price" style="color:var(--violet)" id="ep">2 000</div>
         <div class="plan-per" id="eper">FCFA / semaine</div>
         <ul class="plan-feats">
           <li class="y"><span class="ck"><i class="ti ti-check" style="font-size:12px"></i></span> Tout Pro</li>
@@ -756,91 +732,22 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
           <li class="y"><span class="ck"><i class="ti ti-check" style="font-size:12px"></i></span> Support prioritaire</li>
         </ul>
         <a href="/signup?plan=elite" class="btn" style="width:100%;justify-content:center;background:rgba(139,92,246,.18);color:var(--violet);border:1px solid rgba(139,92,246,.35)">Choisir Elite</a>
-        <div class="plan-alt" id="ealt">ou 10 000 F/mois</div>
+        <div class="plan-alt" id="ealt">ou 6 000 F/mois</div>
       </div>
 
     </div>
 
-    <!-- VIP — bannière premium, pas une 5e colonne serrée -->
-    <div class="vip-banner reveal rd2">
-      <div>
-        <div class="vip-b-tag">VIP</div>
-        <div class="vip-b-title">L'expérience complète, sans limite</div>
-        <div class="vip-b-feats">
-          <span><i class="ti ti-check"></i> Tout Elite</span>
-          <span><i class="ti ti-check"></i> 300 crédits Oracle/mois</span>
-          <span><i class="ti ti-check"></i> Analyses illimitées*</span>
-          <span><i class="ti ti-check"></i> Accès bêta anticipé</span>
-          <span><i class="ti ti-check"></i> Hotline WhatsApp</span>
-        </div>
-      </div>
-      <div class="vip-b-right">
-        <div class="vip-b-price"><b id="vp2">25 000</b><span class="vip-b-per" id="vper">FCFA / mois</span></div>
-        <a href="/signup?plan=vip" class="btn" style="background:var(--violet);color:#fff">Choisir VIP</a>
-      </div>
-    </div>
+
   </div>
 </section>
 
-<!-- TESTIMONIALS -->
-<section id="testi" class="sec">
-  <div class="wrap">
-    <div class="reveal"><div class="sec-eye"><i class="ti ti-star"></i> Témoignages</div></div>
-    <h2 class="reveal rd1">Ils gagnent avec<br><span style="color:var(--green)">Betoracl Pro</span></h2>
-    <div class="testi-carousel">
-      <div class="testi-track" id="testiTrack">
-        <div class="testi">
-          <div class="stars">★★★★★</div>
-          <p class="quote">"Le coupon automatique à 08h00 m'a changé la vie. Plus besoin de chercher les matchs. En 3 semaines ma bankroll a progressé grâce au suivi Kelly."</p>
-          <div class="testi-foot">
-            <div class="av" style="background:rgba(245,200,66,.15);color:var(--gold)">K</div>
-            <div><div class="t-name">Kofi Mensah</div><div class="t-city">🇨🇮 Abidjan</div></div>
-            <div class="t-gain">+85 000 F</div>
-          </div>
-        </div>
-        <div class="testi">
-          <div class="stars">★★★★★</div>
-          <p class="quote">"Le Value Bet m'a ouvert les yeux. Je compare la proba implicite Pinnacle à mon estimation. Mon ROI est passé de -8% à +22% en un mois."</p>
-          <div class="testi-foot">
-            <div class="av" style="background:rgba(34,197,94,.15);color:var(--green)">A</div>
-            <div><div class="t-name">Ama Diallo</div><div class="t-city">🇸🇳 Dakar</div></div>
-            <div class="t-gain">+142 000 F</div>
-          </div>
-        </div>
-        <div class="testi">
-          <div class="stars">★★★★★</div>
-          <p class="quote">"L'Oracle IA me donne la forme réelle des équipes et les cotes sharp. Je comprends enfin pourquoi je mise. Le calcul Kelly me protège ma bankroll."</p>
-          <div class="testi-foot">
-            <div class="av" style="background:rgba(59,130,246,.15);color:#3b82f6">J</div>
-            <div><div class="t-name">Junior Traoré</div><div class="t-city">🇹🇬 Lomé</div></div>
-            <div class="t-gain">+67 000 F</div>
-          </div>
-        </div>
-        <div class="testi">
-          <div class="stars">★★★★★</div>
-          <p class="quote">"J'étais sceptique sur l'IA pour les paris. Après un mois d'essai gratuit, les coupons du plan Starter valent largement le prix. Le canal Telegram est réactif."</p>
-          <div class="testi-foot">
-            <div class="av" style="background:rgba(20,184,166,.15);color:var(--teal)">F</div>
-            <div><div class="t-name">Fatou Sow</div><div class="t-city">🇸🇳 Thiès</div></div>
-            <div class="t-gain">+53 000 F</div>
-          </div>
-        </div>
-        <div class="testi">
-          <div class="stars">★★★★★</div>
-          <p class="quote">"Le comparateur de cotes m'a fait gagner du temps et de l'argent — je vois direct où la cote est la meilleure avant de miser. Support réactif sur WhatsApp."</p>
-          <div class="testi-foot">
-            <div class="av" style="background:rgba(139,92,246,.15);color:var(--violet)">B</div>
-            <div><div class="t-name">Boubacar Koné</div><div class="t-city">🇧🇫 Ouagadougou</div></div>
-            <div class="t-gain">+96 000 F</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="testi-nav">
-      <button class="testi-arrow" onclick="testiMove(-1)" aria-label="Avis précédent"><svg class="icn" style="width:18px;height:18px"><use href="#ic-chevron-left"/></svg></button>
-      <div class="testi-dots" id="testiDots"></div>
-      <button class="testi-arrow" onclick="testiMove(1)" aria-label="Avis suivant"><svg class="icn" style="width:18px;height:18px"><use href="#ic-chevron-right"/></svg></button>
-    </div>
+<!-- CONFIANCE & JEU RESPONSABLE -->
+<section id="responsible-use" class="sec" style="padding:76px 0;background:var(--bg2);border-top:1px solid var(--b1);border-bottom:1px solid var(--b1)">
+  <div class="wrap" style="max-width:850px;text-align:center">
+    <div class="sec-eye" style="justify-content:center"><i class="ti ti-shield-check"></i> Décider en connaissance de cause</div>
+    <h2 style="font-size:clamp(30px,4vw,46px)">Des données pour éclairer<br><span style="color:var(--green)">ta décision</span></h2>
+    <p class="sec-sub" style="margin:0 auto">Les statistiques et probabilités sont des estimations, pas des certitudes. Une analyse peut être erronée et un pari peut entraîner une perte. Betoracl Pro ne garantit aucun gain.</p>
+    <p style="font-size:13px;color:var(--muted);margin:18px auto 0;max-width:640px">Garde le contrôle : fixe une limite de dépense, ne mise jamais l’argent nécessaire à tes besoins et arrête si le jeu devient difficile à maîtriser. Réservé aux personnes majeures.</p>
   </div>
 </section>
 
@@ -884,7 +791,7 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
       </div>
     </div>
     <div class="howto-cta reveal rd3">
-      <a href="/signup" class="btn btn-green btn-lg"><svg class="icn" style="width:16px;height:16px"><use href="#ic-rocket"/></svg> Créer mon compte gratuitement</a>
+      <a href="/signup?plan=free" class="btn btn-green btn-lg"><svg class="icn" style="width:16px;height:16px"><use href="#ic-rocket"/></svg> Créer mon compte gratuitement</a>
     </div>
   </div>
 </section>
@@ -895,9 +802,9 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
   <div class="wrap" style="text-align:center;position:relative;z-index:1">
     <div class="reveal"><div class="sec-eye" style="justify-content:center"><i class="ti ti-rocket"></i> Rejoindre</div></div>
     <h2 class="cta-big reveal rd1">PARIE<br><span style="color:var(--green)">AVEC</span><br><span style="color:var(--gold)">MÉTHODE</span></h2>
-    <p class="cta-sub reveal rd2">Rejoins déjà <strong id="stat-users-cta" style="color:var(--green)">—</strong> parieurs qui utilisent les données, pas l'instinct.<br>Commence gratuitement. Upgrade quand tu veux.</p>
+    <p class="cta-sub reveal rd2">Déjà <strong id="stat-coupons-cta" style="color:var(--green)">—</strong> coupons validés par nos membres. Commence gratuitement. Upgrade quand tu veux.</p>
     <div class="reveal rd3">
-      <a href="/signup" id="signup" class="btn btn-green btn-lg" style="font-size:17px;padding:17px 40px">
+      <a href="/signup?plan=free" id="signup" class="btn btn-green btn-lg" style="font-size:17px;padding:17px 40px">
         <svg class="icn" style="width:18px;height:18px"><use href="#ic-rocket"/></svg> Créer mon compte gratuitement
       </a>
     </div>
@@ -914,7 +821,7 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
           <div class="logo-badge"><img src="/icons/icon-192.png" alt="Betoracl Pro"></div>
           <div class="logo-name">BET<span>ORACL</span> PRO</div>
         </div>
-        <p>Plateforme d'analyse quantitative des paris sportifs. Éditée par <strong>MonWe Infinity LLC</strong>. Outil d'aide à la décision — pas de garantie de gains.</p>
+        <p><strong>Betoracl Pro</strong> (parfois orthographié « Betoracle ») — plateforme d'analyse quantitative des paris sportifs. Éditée par <strong>MonWe Infinity LLC</strong>. Outil d'aide à la décision — pas de garantie de gains.</p>
       </div>
       <div class="footer-col">
         <h5>Produit</h5>
@@ -961,7 +868,7 @@ src="https://www.facebook.com/tr?id=1734737427724152&ev=PageView&noscript=1"
 <!-- STICKY MOBILE CTA -->
 <div class="sticky-cta" id="stickyCta">
   <div class="sticky-cta-text"><strong>Commence gratuitement</strong>1 crédit Oracle offert/jour</div>
-  <a href="/signup" class="btn btn-green" style="flex-shrink:0">S'inscrire</a>
+  <a href="/signup?plan=free" class="btn btn-green" style="flex-shrink:0">S'inscrire</a>
 </div>
 
 <style>
@@ -1015,18 +922,14 @@ window.addEventListener('DOMContentLoaded', () => {
   // Rotation continue des photos du hero
   initHeroRotation()
 
-  // Carrousel témoignages
-  testiRender()
-  window.addEventListener('resize', testiRender)
-  setInterval(() => testiMove(1), 6000)
 })
 
 // ─── ROTATION PHOTOS HERO ───────────────────────────────────────────────────────
 const HERO_PHOTOS = [
   'https://images.unsplash.com/photo-1693164586646-f3f877aec626?fm=jpg&q=70&w=1920&auto=format&fit=crop',
   'https://images.unsplash.com/photo-1781152791873-ced9456b14ac?fm=jpg&q=70&w=1920&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1745997645080-941f962f1392?fm=jpg&q=70&w=1920&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1549333580-4cb2c5c8e421?fm=jpg&q=70&w=1920&auto=format&fit=crop'
+  'https://images.unsplash.com/photo-1762013315117-1c8005ad2b41?fm=jpg&q=70&w=1920&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1767916732786-a83902ffc25c?fm=jpg&q=70&w=1920&auto=format&fit=crop'
 ]
 function initHeroRotation() {
   const layerA = document.getElementById('heroLayerA')
@@ -1053,48 +956,16 @@ function initHeroRotation() {
   }, 6000)
 }
 
-// ─── CARROUSEL TÉMOIGNAGES ─────────────────────────────────────────────────────
-let testiIdx = 0, testiPerView = 3
-function testiPerViewCalc() {
-  const w = window.innerWidth
-  return w <= 640 ? 1 : w <= 900 ? 2 : 3
-}
-function testiRender() {
-  const track = document.getElementById('testiTrack')
-  if (!track) return
-  const cards = track.children.length
-  testiPerView = testiPerViewCalc()
-  const maxIdx = Math.max(0, cards - testiPerView)
-  testiIdx = Math.min(testiIdx, maxIdx)
-  track.style.transform = `translateX(-${(100 / testiPerView) * testiIdx}%)`
-  const dotsC = document.getElementById('testiDots')
-  if (dotsC) {
-    dotsC.innerHTML = Array.from({ length: maxIdx + 1 }, (_, i) =>
-      `<button class="testi-dot ${i === testiIdx ? 'on' : ''}" onclick="testiGoTo(${i})" aria-label="Aller à l'avis ${i+1}"></button>`
-    ).join('')
-  }
-}
-function testiMove(dir) {
-  const track = document.getElementById('testiTrack')
-  if (!track) return
-  const cards = track.children.length
-  const maxIdx = Math.max(0, cards - testiPerView)
-  testiIdx = (testiIdx + dir + (maxIdx + 1)) % (maxIdx + 1)
-  testiRender()
-}
-function testiGoTo(i) { testiIdx = i; testiRender() }
-
 // ─── DONNÉES DYNAMIQUES ────────────────────────────────────────────────────────
 async function loadPublicData() {
   try {
+    loadCouponCount()
     const [couponRes, statsRes] = await Promise.all([
       fetch(`${API}/public-data?type=coupon`).then(r => r.json()).catch(() => null),
       fetch(`${API}/public-data?type=stats`).then(r => r.json()).catch(() => null),
     ])
     if (statsRes) renderStats(statsRes)
     if (couponRes?.coupons?.length) {
-      renderScoreCards(couponRes.coupons)
-      renderTicker(couponRes.coupons)
       renderCouponCard(couponRes.coupons, couponRes.date)
     } else {
       renderCouponFallback()
@@ -1105,7 +976,7 @@ async function loadPublicData() {
   }
 }
 
-// ─── RÉSULTATS VÉRIFIÉS (bande de confiance sur la landing) ────────────────────
+// ─── RÉSULTATS VÉRIFIÉS (héros + bande de confiance + bandeau — une seule source, aucune fuite) ────
 const REST_URL = 'https://ovulcqsrzkwlnhnyllij.supabase.co'
 const REST_AK  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im92dWxjcXNyemt3bG5obnlsbGlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzNDc1NzgsImV4cCI6MjA5NjkyMzU3OH0.eJvZE2tgYB42CHYyosZGp8YiMZw4YJRJbdR3d_mmvLw'
 const TRUST_TIER = { safe: { label: 'Sûr', icon: '🛡️' }, balanced: { label: 'Équilibré', icon: '⚖️' }, bold: { label: 'Audacieux', icon: '🔥' } }
@@ -1130,35 +1001,77 @@ function renderTrustCard(c) {
     </div>`
 }
 
+// Cartes flottantes du héros : résultats vérifiés (coupon Sûr), jamais les picks du jour
+function renderScoreCards(historyData) {
+  const cards = document.getElementById('scoreCards')
+  if (!cards) return
+  const safeOnly = historyData.filter(c => c.tier === 'safe')
+  const list = (safeOnly.length ? safeOnly : historyData).slice(0, 3)
+  if (!list.length) { cards.style.display = 'none'; return }
+  const badgeInfo = { win: ['var(--green)', '✅ Gagné'], partial: ['var(--gold)', '⚡ Partiel'], loss: ['var(--red)', '❌ Perdu'] }
+  cards.innerHTML = list.map(c => {
+    const [color, label] = badgeInfo[c.result] || ['var(--muted)', '—']
+    const d = c.match_date ? new Date(c.match_date + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''
+    return `
+    <div class="sc">
+      <div class="sc-league">🛡️ COUPON SÛR · ${esc(d)}</div>
+      <div class="sc-teams" style="justify-content:center">
+        <span style="color:${color};font-family:var(--display);font-size:20px;letter-spacing:.04em">${label}</span>
+      </div>
+      <div class="sc-pick" style="justify-content:center;margin-top:10px">
+        Cote visée <span class="sc-cote">×${Number(c.total_odds || 0).toFixed(2)}</span>
+      </div>
+    </div>`
+  }).join('')
+}
+
 async function loadTrustHistory() {
   const strip = document.getElementById('trustStrip')
-  if (!strip) return
   try {
     const res = await fetch(
-      `${REST_URL}/rest/v1/coupons?select=match_date,tier,result,total_odds,selections,result_detail&status=eq.published&result=in.(win,loss,partial)&order=match_date.desc&limit=8`,
+      `${REST_URL}/rest/v1/coupons?select=match_date,tier,result,total_odds,selections,result_detail&status=eq.published&result=in.(win,loss,partial)&order=match_date.desc&limit=10`,
       { headers: { apikey: REST_AK } }
     )
     if (!res.ok) throw new Error('fetch failed')
     const data = await res.json()
     if (!Array.isArray(data) || !data.length) {
-      strip.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--muted);font-size:13px">Premiers résultats vérifiés disponibles bientôt.</div>`
+      if (strip) strip.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--muted);font-size:13px">Premiers résultats vérifiés disponibles bientôt.</div>`
+      const cards = document.getElementById('scoreCards')
+      if (cards) cards.style.display = 'none'
       return
     }
-    strip.innerHTML = data.slice(0, 4).map(renderTrustCard).join('')
+    if (strip) strip.innerHTML = data.slice(0, 4).map(renderTrustCard).join('')
+    renderScoreCards(data)
   } catch (e) {
     console.error('[loadTrustHistory]', e)
-    strip.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--muted);font-size:13px">Historique momentanément indisponible.</div>`
+    if (strip) strip.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--muted);font-size:13px">Historique momentanément indisponible.</div>`
+    const cards = document.getElementById('scoreCards')
+    if (cards) cards.style.display = 'none'
   }
 }
 
 function renderStats(data) {
-  const u = document.getElementById('stat-users')
   const w = document.getElementById('stat-wr')
-  if (u) animCount('stat-users', data.users || 0)
-  if (document.getElementById('stat-users-cta')) animCount('stat-users-cta', data.users || 0)
   if (w && data.win_rate) {
     document.getElementById('stat-wr').innerHTML = `${data.win_rate}<span>%</span>`
   }
+}
+
+async function loadCouponCount() {
+  try {
+    const res = await fetch(
+      `${REST_URL}/rest/v1/coupons?status=eq.published&select=id`,
+      { headers: { apikey: REST_AK, Prefer: 'count=exact' } }
+    )
+    const range = res.headers.get('Content-Range')
+    if (range) {
+      const total = parseInt(range.split('/')[1]) || 0
+      if (total > 0) {
+        animCount('stat-coupons', total)
+        animCount('stat-coupons-cta', total)
+      }
+    }
+  } catch(e) { console.error('[loadCouponCount]', e) }
 }
 
 function animCount(id, target) {
@@ -1174,44 +1087,7 @@ function animCount(id, target) {
   requestAnimationFrame(tick)
 }
 
-// Score cards héro
-function renderScoreCards(coupons) {
-  const safe = coupons.find(c => c.tier === 'safe')
-  const sels = safe?.selections || []
-  const cards = document.getElementById('scoreCards')
-  if (!cards || !sels.length) return
-  cards.innerHTML = sels.slice(0, 3).map(s => `
-    <div class="sc">
-      <div class="sc-league">${esc(s.league || '')}</div>
-      <div class="sc-teams">
-        <span>${esc(s.team_a || '?')}</span>
-        <div class="sc-score-wrap">
-          <div class="sc-score">${s.score_probable ? esc(s.score_probable) : '— vs —'}</div>
-          ${s.score_probable ? '<div class="sc-score-tag">score probable</div>' : ''}
-        </div>
-        <span>${esc(s.team_b || '?')}</span>
-      </div>
-      <div class="sc-pick">
-        ${esc(s.pick || '')} <span class="sc-cote">${s.odds}</span>
-      </div>
-    </div>
-  `).join('')
-}
-
-// Ticker dynamique
-function renderTicker(coupons) {
-  const safe = coupons.find(c => c.tier === 'safe')
-  const all = coupons.flatMap(c => c.selections || [])
-  if (!all.length) return
-  const ticker = document.getElementById('ticker')
-  if (!ticker) return
-  const items = all.map(s =>
-    `<div class="ti"><span>⚽</span><span>${esc(s.team_a || '?')} vs ${esc(s.team_b || '?')}</span><span class="ti-up">${esc(s.pick || '')} × ${s.odds}</span></div>`
-  ).join('')
-  ticker.innerHTML = items + items // duplique pour loop infini
-}
-
-// Coupon card principale
+// Coupon card principale (blurée, gate d'inscription — inchangé)
 function renderCouponCard(coupons, date) {
   const safe = coupons.find(c => c.tier === 'safe')
   const container = document.getElementById('couponCard')
@@ -1220,7 +1096,6 @@ function renderCouponCard(coupons, date) {
   const sels = safe.selections || []
   const dateLabel = date ? new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Aujourd\'hui'
 
-  // Équipes + heure visibles (teasing), pick/score/cote floutés — il faut un compte pour voir le pari exact
   const matches = sels.map(s => `
     <div class="cc-match">
       <span class="cc-flag">⚽</span>
@@ -1241,7 +1116,7 @@ function renderCouponCard(coupons, date) {
       <span class="ct-lock">🔒</span>
       <div class="ct-title">Coupon complet réservé aux membres</div>
       <div class="ct-sub">Crée ton compte gratuit pour voir les picks, scores probables et cotes de chaque sélection.</div>
-      <a href="/signup" class="btn btn-green btn-lg ct-cta"><svg class="icn" style="width:16px;height:16px"><use href="#ic-rocket"/></svg> Voir le coupon gratuitement</a>
+      <a href="/signup?plan=free" class="btn btn-green btn-lg ct-cta"><svg class="icn" style="width:16px;height:16px"><use href="#ic-rocket"/></svg> Voir le coupon gratuitement</a>
     </div>`
 
   container.innerHTML = `
@@ -1328,21 +1203,25 @@ function setBill(t, btn) {
   document.querySelectorAll('.bill-btn').forEach(b => b.classList.remove('on'))
   btn.classList.add('on')
   const w = t === 'w'
+  // Preserve the selected billing period through registration and checkout.
+  const period = w ? 'week' : 'month'
+  document.querySelectorAll('a[href^="/signup?plan="]').forEach(link => {
+    const url = new URL(link.href, location.origin)
+    url.searchParams.set('period', period)
+    link.href = url.pathname + url.search
+  })
   // Starter
-  document.getElementById('sp').textContent   = w ? '750' : '2 500'
+  document.getElementById('sp').textContent   = w ? '500' : '1 500'
   document.getElementById('sper').textContent  = w ? 'FCFA / semaine' : 'FCFA / mois'
-  document.getElementById('salt').textContent  = w ? 'ou 2 500 F/mois' : 'ou 750 F/semaine'
+  document.getElementById('salt').textContent  = w ? 'ou 1 500 F/mois' : 'ou 500 F/semaine'
   // Pro
-  document.getElementById('pp').textContent    = w ? '1 500' : '5 000'
+  document.getElementById('pp').textContent    = w ? '1 000' : '3 000'
   document.getElementById('pper').textContent   = w ? 'FCFA / semaine' : 'FCFA / mois'
-  document.getElementById('palt').textContent   = w ? 'ou 5 000 F/mois' : 'ou 1 500 F/semaine'
+  document.getElementById('palt').textContent   = w ? 'ou 3 000 F/mois' : 'ou 1 000 F/semaine'
   // Elite
-  document.getElementById('ep').textContent    = w ? '3 000' : '10 000'
+  document.getElementById('ep').textContent    = w ? '2 000' : '6 000'
   document.getElementById('eper').textContent   = w ? 'FCFA / semaine' : 'FCFA / mois'
-  document.getElementById('ealt').textContent   = w ? 'ou 10 000 F/mois' : 'ou 3 000 F/semaine'
-  // VIP (mensuel uniquement)
-  document.getElementById('vp2').textContent   = '25 000'
-  document.getElementById('vper').textContent   = 'FCFA / mois'
+  document.getElementById('ealt').textContent   = w ? 'ou 6 000 F/mois' : 'ou 2 000 F/semaine'
 }
 </script>
 </body>

@@ -97,7 +97,7 @@
     <a href="index.html#plans" onclick="window.__closeDr()" style="display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:10px;text-decoration:none;color:#9ab89a;font-size:14px;font-weight:600;margin-bottom:2px">
       <i class="ti ti-crown" style="font-size:17px;width:20px;text-align:center"></i>
       <span style="flex:1">Plans & tarifs</span>
-      <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:7px;background:rgba(245,200,66,.1);color:#F5C842">Dès 750F</span>
+      <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:7px;background:rgba(245,200,66,.1);color:#F5C842">Dès 500F</span>
     </a>
     ${isLogged ? drLink('parrainage.html','ti-gift','Parrainage','welcome') : ''}
     <div style="height:1px;background:#1c2a1c;margin:6px 0"></div>

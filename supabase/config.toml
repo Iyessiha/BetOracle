@@ -49,7 +49,10 @@ policy = "per_worker"
 # ── CRON JOBS (pg_cron) ──
 # À exécuter dans l'éditeur SQL Supabase après migration :
 #
-# -- Générer le coupon chaque matin à 07h00 UTC (= 08h00 WAT)
+# -- Générer le coupon chaque matin à 07h00 UTC (= 08h00 WAT).
+#    Cette fonction synchronise d'abord les scores API-Sports de la veille,
+#    puis met à jour la calibration avant de construire le nouveau coupon.
+#    Appliquer supabase/migrations/007_model_feedback.sql au préalable.
 # SELECT cron.schedule(
 #   'betoracl-daily-coupon',
 #   '0 7 * * *',

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10160f">
+  <meta name="robots" content="noindex">
+  <title>Commencer gratuitement — Betoracl Pro</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10160f;--surface:#171f16;--line:#2a3a26;--text:#f2f7f1;--muted:#9dbb9a;--green:#22c55e;--gold:#f5c842}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;padding:24px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,rgba(34,197,94,.12),transparent 55%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,sans-serif}
+    main{width:min(100%,520px);padding:clamp(24px,6vw,42px);background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 70px #0008}
+    .brand{color:var(--green);font-weight:800;letter-spacing:.12em;font-size:13px}.eyebrow{margin:28px 0 8px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+    h1{margin:0 0 14px;font-size:clamp(32px,8vw,46px);line-height:1.05;letter-spacing:-.04em}p{color:var(--muted);margin:0 0 18px}.list{display:grid;gap:12px;padding:0;margin:24px 0;list-style:none}.list li{display:flex;gap:10px;align-items:flex-start}.check{color:var(--green);font-weight:800}
+    .note{padding:12px 14px;border:1px solid #f5c84244;border-radius:10px;background:#f5c8420b;font-size:13px;color:var(--muted)}.actions{display:grid;gap:12px;margin-top:24px}.cta,.secondary{min-height:48px;padding:13px 18px;border-radius:10px;text-align:center;text-decoration:none;font-weight:750}.cta{background:var(--green);color:#071009}.secondary{border:1px solid var(--line);color:var(--text)}a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">BETORACL PRO</div>
+    <div class="eyebrow">Compte gratuit · Sans carte bancaire</div>
+    <h1>Des analyses pour décider avec méthode.</h1>
+    <p>Crée ton compte pour accéder aux outils disponibles, consulter les analyses et suivre ta bankroll. Les statistiques aident à décider ; elles ne garantissent jamais un résultat.</p>
+    <ul class="list">
+      <li><span class="check" aria-hidden="true">✓</span><span>Découvre les fonctionnalités accessibles avec le compte gratuit.</span></li>
+      <li><span class="check" aria-hidden="true">✓</span><span>Choisis ensuite un plan payant si tu as besoin de ses options.</span></li>
+      <li><span class="check" aria-hidden="true">✓</span><span>Consulte les tarifs avant tout paiement, sans engagement automatique.</span></li>
+    </ul>
+    <p class="note"><strong>Important :</strong> les exemples de coupons et de probabilités ne sont pas des garanties de gains. Ne mise que ce que tu peux te permettre de perdre.</p>
+    <div class="actions">
+      <a class="cta" id="signup-link" href="/signup?plan=free">Créer mon compte gratuit</a>
+      <a class="secondary" href="/">Voir la présentation</a>
+    </div>
+  </main>
+  <script>
+    const query = new URLSearchParams(location.search);
+    const signup = new URL('/signup', location.origin);
+    signup.searchParams.set('plan', 'free');
+    const ref = query.get('ref');
+    if (ref) signup.searchParams.set('ref', ref);
+    document.getElementById('signup-link').href = signup.pathname + signup.search;
+  </script>
+</body>
+</html>
