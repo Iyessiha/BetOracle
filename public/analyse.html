@@ -1405,7 +1405,7 @@ async function runOracle(teamA, teamB, leagueLabel) {
     res = await fetch(`${S}/functions/v1/oracle`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'apikey': AK, 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify({ team_a_name: teamA, team_b_name: teamB }),
+      body: JSON.stringify({ team_a_name: teamA, team_b_name: teamB, league_name: leagueLabel || '' }),
       signal: ctrl.signal
     })
     clearTimeout(tid)
