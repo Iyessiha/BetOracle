@@ -1,4 +1,8 @@
 {
+  "rewrites": [
+    { "source": "/pronostic/:slug", "destination": "/api/pronostic/:slug" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" }
+  ]
   "version": 2,
   "outputDirectory": "public",
   "routes": [
