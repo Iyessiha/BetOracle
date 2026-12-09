@@ -1087,6 +1087,31 @@ button { cursor: pointer; font-family: var(--ff); }
   font-weight:800; cursor:pointer; flex-shrink:0; transition:all .15s; }
 .push-btn:hover { background:rgba(139,92,246,.35); }
 
+/* Layout polish: comfortable reading width and more resilient tablet grids. */
+.content{width:100%;max-width:1680px;margin-inline:auto;padding-inline:clamp(20px,2.2vw,36px)}
+.card,.stat-card,.pband{box-shadow:0 12px 30px rgba(0,0,0,.12)}
+.card{transition:border-color .18s,transform .18s}
+.card:hover{border-color:var(--line3)}
+.action-link{min-height:64px}
+.oracle-chip{scroll-snap-align:start}
+.oracle-strip{scroll-snap-type:x proximity}
+@media(min-width:769px) and (max-width:1120px){
+  .content{padding-inline:22px}
+  .stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two-col{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  .content{padding-inline:14px}
+  .action-link{min-height:58px}
+  .pband{align-items:flex-start}
+  .pband-right{flex-wrap:wrap;justify-content:flex-end}
+}
+@media(max-width:380px){
+  .actions-grid{grid-template-columns:1fr}
+  .pband{flex-wrap:wrap}
+  .pband-right{width:100%;justify-content:space-between}
+}
+
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=AW-536531182"></script>
